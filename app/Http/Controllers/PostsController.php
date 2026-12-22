@@ -227,9 +227,11 @@ class PostsController extends Controller
         $postPosterior = null;
 
         if($post){
-            $postAnterior = Posts::where("id", "<", $post->id)->where("visible", "S")->first();
-            $postPosterior = Posts::where("id", ">", $post->id)->where("visible", "S")->first();
-            return view("mostrarPost", compact("post", "postAnterior", "postPosterior"));
+            $postAnterior = Posts::where("id", "<", $post->id)->where("visible", "S")->orderByDesc("id")->first();
+            $postPosterior = Posts::where("id", ">", $post->id)->where("visible", "S")->orderBy("id")->first();
+            $recientes = Posts::with("header")->where("visible", "S")->where("id", "!=", $post->id)
+                ->orderByDesc("fechaPublicacion")->limit(5)->get();
+            return view("mostrarPost", compact("post", "postAnterior", "postPosterior", "recientes"));
         }else{
             abort(404);
         }
