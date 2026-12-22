@@ -80,7 +80,7 @@
             <h2>Mis proyectos</h2>
             <div class="proyectos">
                 @foreach([
-                    ['FreeMadridTours', 'https://www.freemadridtours.com/en', 'mft.png', 'Web de guías turísticos en inglés por la ciudad de Madrid, con aplicación de gestión interna para los guías.'],
+                    ['PokerHandsConverter', 'https://pokerhandsconverter.com/', 'pokerhandsconverter.svg', 'Convierte las manos de CoinPoker a un formato que PokerTracker 4 sabe leer.'],
                     ['MuralesMadrid', 'https://muralesmadrid.com/', 'muralesmadrid.png', 'Murales pintados a mano hechos por artistas en Madrid, con asesoramiento y presupuestos gratuitos.'],
                     ['GestióndeGastos', 'https://gestiondegastos.com/', 'gestiondegastos.png', 'Aplicación de finanzas personales para controlar ingresos y gastos.'],
                 ] as [$nombre, $url, $logo, $texto])
