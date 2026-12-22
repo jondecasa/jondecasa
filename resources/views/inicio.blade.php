@@ -2,239 +2,165 @@
 
 @section('cuerpo')
 
-@include('layouts.nav')
-<section class="home" id="home">
-    <div class="max-width">
-        <div class="home-content">
-            <div class="text-1">Hola, mi nombre es</div>
-            <div class="text-2">Jon de Casa</div>
-            <div class="text-3">y soy <span class="typing"></span></div>
-            <a href="#contact" class="button">Hablemos</a>
-        </div>
-    </div>
-</section>
+@include('layouts.navFixed')
 
-<section class="about" id="about">
-    <div class="max-width">
-        <h2 class="title">Sobre mí</h2>
-        <div class="about-content row">
-            <div class="col-12 col-md-6">
-                <img class="img-fluid" src="{{ asset('img/jon_cara.jpg') }}"/>
-            </div>
-            <div class="col-12 col-md-6 right">
-                <div class="text">Apasionado</div>
-                <p>Recuerdo, que lo primero que me llamó la atención cuando comencé mis estudios, fue mi primer trabajo en C, un pequeño juego para un proyecto de clase, al que dediqué incansables horas para mejorarlo y añadirle detalles para hacerlo más interesante.
-                    Con esto descubrí que es lo que más me gustaba</p>
-                <p>Tengo la suerte de amar mi trabajo y disfrutar mucho desarrollandolo, por eso pongo mucho empeño en que todo quede perfecto</p>
-                <p>Otra de mis inquietudes es viajar. Me gusta el deporte y soy una persona competitiva.</p>
-                
+<main id="contenido">
+    <section class="portada sobre-negro" id="home">
+        <div class="ancho">
+            <h1><span>Jon</span> <span>de Casa</span></h1>
+            <p>Analista y desarrollador en Madrid. Hago webs y aplicaciones a medida.</p>
+            <div class="acciones">
+                <a href="#contact" class="button">Hablemos</a>
+                <a href="#projects" class="button button-linea">Ver proyectos</a>
             </div>
         </div>
-    </div>
-</section>
+    </section>
 
-<section class="services" id="services">
-    <div class="max-width">
-        <h2 class="title">Servicios</h2>
-        <div class="services-content row">
-            <div class="card col-12 col-md m-1">
-                <div class="box animacionVisible ani-zoom">
-                    <i class="fas fa-paint-brush"></i>
-                    <div class="text">Diseño Web</div>
-                    <p>La mejor manera de contactar y encontrar clientes es una buena web. ¿Tienes ya la tuya? o quizá, ¿quieres cambiarla?</p>
+    <section class="seccion" id="about">
+        <div class="ancho">
+            <h2>Sobre mí</h2>
+            <div class="sobre">
+                <img src="{{ asset('img/jon_cara.jpg') }}" alt="Jon de Casa con los brazos cruzados" width="1080" height="720" loading="lazy">
+                <div class="texto-largo">
+                    <h3>Apasionado</h3>
+                    <p>Recuerdo que lo primero que me llamó la atención cuando comencé mis estudios fue mi primer trabajo en C, un pequeño juego para un proyecto de clase, al que dediqué incansables horas para mejorarlo y añadirle detalles para hacerlo más interesante. Con esto descubrí qué es lo que más me gustaba.</p>
+                    <p>Tengo la suerte de amar mi trabajo y disfrutar mucho desarrollándolo, por eso pongo mucho empeño en que todo quede perfecto.</p>
+                    <p>Otra de mis inquietudes es viajar. Me gusta el deporte y soy una persona competitiva.</p>
                 </div>
             </div>
-            <div class="card col-12 col-md m-1">
-                <div class="box animacionVisible ani-zoom">
-                    <i class="fas fa-code"></i>
-                    <div class="text">Aplicaciones a medida</div>
+        </div>
+    </section>
+
+    <section class="seccion seccion-gris" id="services">
+        <div class="ancho">
+            <h2>Servicios</h2>
+            <ul class="servicios">
+                <li>
+                    <h3>Diseño web</h3>
+                    <p>La mejor manera de contactar y encontrar clientes es una buena web. ¿Tienes ya la tuya? O quizá, ¿quieres cambiarla?</p>
+                </li>
+                <li>
+                    <h3>Aplicaciones a medida</h3>
                     <p>Busquemos una solución para agilizar y mejorar el trabajo y la eficiencia de tu día a día.</p>
-                </div>
-            </div>
-            <div class="card col-12 col-md m-1">
-                <div class="box animacionVisible ani-zoom">
-                    <i class="fas fa-users"></i>
-                    <div class="text">Consultoría</div>
+                </li>
+                <li>
+                    <h3>Consultoría</h3>
                     <p>¿Mejorar la estructura del negocio? Tengo la solución.</p>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="seccion" id="skills">
+        <div class="ancho">
+            <h2>Cómo trabajo</h2>
+            <div class="oficio">
+                <div>
+                    <div class="texto-largo">
+                        <p>He trabajado con Java y con .Net, pero prefiero PHP por su versatilidad y su comunidad. Me gusta el mundo web y la amplitud que brinda PHP. Este lenguaje me hace sentir muy cómodo.</p>
+                        <p>Laravel me otorga esa posibilidad de desarrollo rápido, seguro e innovador.</p>
+                    </div>
+                    <a href="{{ asset('descargas/CV_Jon_Ander_de_Casa.pdf') }}" download class="button">Descargar CV</a>
                 </div>
+                <dl>
+                    @foreach(['PHP' => 100, 'jQuery' => 90, 'Laravel' => 80, 'CSS' => 70] as $nombre => $nivel)
+                        <div class="nivel">
+                            <dt>{{ $nombre }}</dt>
+                            <dd class="pista" aria-hidden="true"><i style="width: {{ $nivel }}%"></i></dd>
+                            <dd class="valor">{{ $nivel }}%</dd>
+                        </div>
+                    @endforeach
+                </dl>
             </div>
         </div>
-    </div>
-</section>
+    </section>
 
-<section class="skills" id="skills">
-    <div class="max-width">
-        <h2 class="title">Skills</h2>
-        <div class="row">
-            <div class="col-12 col-md-6">
-                <p>He trabajado con Java y con .Net, pero prefiero PHP por su versatilidad y su comunidad. 
-                    Me gusta el mundo web y la amplitud que brinda PHP. Este lenguaje me hace sentir muy cómodo.</p>
-                <p>Laravel me otorga esa posibilidad de desarrollo rápido, seguro e innovador.</p>
-                <a href="{{asset("descargas/CV_Jon_Ander_de_Casa.pdf")}}" download class="btn button button-alt">Descargar CV</a>
-            </div>
-            <div class="col-12 col-md-6">
-                <div>
-                    <div class="w-100">
-                        <span class="pull-left">jQuery</span>
-                        <span class="porcentaje">90%</span>
-                    </div>
-                    <div class="progress">
-                        <div class="progress-bar bg-red countUp" role="progressbar" style="width: 0%" aria-valuenow="90" aria-valuemin="0" aria-valuemax="100"></div>
-                    </div>
-                </div>
-                <div>
-                    <div class="w-100">
-                        <span class="pull-left">CSS</span>
-                        <span class="porcentaje">70%</span>
-                    </div>
-                    <div class="progress">
-                        <div class="progress-bar bg-red countUp" role="progressbar" style="width: 0%" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100"></div>
-                    </div>
-                </div>
-                <div>
-                    <div class="w-100">
-                        <span class="pull-left">PHP</span>
-                        <span class="porcentaje">100%</span>
-                    </div>
-                    <div class="progress">
-                        <div class="progress-bar bg-red countUp" role="progressbar" style="width: 0%" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
-                    </div>
-                </div>
-                <div>
-                    <div class="w-100">
-                        <span class="pull-left">Laravel</span>
-                        <span class="porcentaje">80%</span>
-                    </div>
-                    <div class="progress">
-                        <div class="progress-bar bg-red countUp" role="progressbar" style="width: 0%" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100"></div>
-                    </div>
-                </div>
+    <section class="seccion seccion-gris" id="projects">
+        <div class="ancho">
+            <h2>Mis proyectos</h2>
+            <div class="proyectos">
+                @foreach([
+                    ['FreeMadridTours', 'https://www.freemadridtours.com/en', 'mft.png', 'Web de guías turísticos en inglés por la ciudad de Madrid, con aplicación de gestión interna para los guías.'],
+                    ['MuralesMadrid', 'https://muralesmadrid.com/', 'muralesmadrid.png', 'Murales pintados a mano hechos por artistas en Madrid, con asesoramiento y presupuestos gratuitos.'],
+                    ['GestióndeGastos', 'https://gestiondegastos.com/', 'gestiondegastos.png', 'Aplicación de finanzas personales para controlar ingresos y gastos.'],
+                ] as [$nombre, $url, $logo, $texto])
+                    <a class="proyecto" href="{{ $url }}" target="_blank" rel="noopener">
+                        <div class="logo @if($logo === 'gestiondegastos.png') logo-oscuro @endif"><img src="{{ asset('img/'.$logo) }}" alt="" loading="lazy"></div>
+                        <h3>{{ $nombre }}</h3>
+                        <p>{{ $texto }}</p>
+                    </a>
+                @endforeach
             </div>
         </div>
-    </div>
-</section>
+    </section>
 
-<section class="projects" id="projects">
-    <div class="max-width">
-        <h2 class="title">Mis proyectos</h2>
-        <p class="text-center">Un pequeño vistazo a cosas que he hecho</p>
-        <div class="carousel owl-carousel ">
-            <div class="card">
-                <div class="box">
-                    <img src="{{ asset("/img/mft.png") }}" alt="">
-                    <div class="text">
-                        <a href="https://www.freemadridtours.com/en" target="_blank">FreeMadridTours</a>
-                    </div>
-                    <p>Web de Guías Turisticos en inglés por la ciudad de Madrid. Con aplicación de gestión interna para los guías.</p>
-                </div>
+    @if($posts->isNotEmpty())
+        <section class="seccion">
+            <div class="ancho">
+                <h2>Del blog</h2>
+                <ul class="ultimos">
+                    @foreach($posts as $post)
+                        <li>
+                            <a href="{{ url('blog/'.$post->slug) }}">
+                                <strong>{{ $post->titulo }}</strong>
+                                <time datetime="{{ date('Y-m-d', strtotime($post->fechaPublicacion)) }}">{{ date('d/m/Y', strtotime($post->fechaPublicacion)) }}</time>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+                <a href="{{ url('/blog') }}" class="button button-linea">Ver todo el blog</a>
             </div>
-            <div class="card">
-                <div class="box">
-                    <img src="{{ asset("/img/muralesmadrid.png") }}" alt="">
-                    <div class="text">
-                        <a href="https://muralesmadrid.com/" target="_blank">MuralesMadrid</a>
-                    </div>
-                    <p>Murales pintados a mano hechos por artistas en Madrid. Con asesoramiento y presupuestos gratuitos.</p>
-                </div>
-            </div>
-            <div class="card">
-                <div class="box">
-                    <img src="{{ asset("/img/gestiondegastos.png") }}" alt="">
-                    <div class="text">
-                        <a href="https://gestiondegastos.com/" target="_blank">GestióndeGastos</a>
-                    </div>
-                    <p>Aplicación de control de finanzas personales para controlar ingresos y gastos.</p>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
+        </section>
+    @endif
 
-<section class="contact" id="contact">
-    <div class="max-width">
-        <h2 class="title">Contacto</h2>
-        <div class="row">
-            <div class="contact-body col-12 col-md-6 animacionVisible ani-slide-left">
-                <h2>Ponte en contacto</h2>
-                <p>Preguntar siempre fue mejor que suponer, además es totalmente gratis.</p>
-                <p>Si tienes cualquier duda acerca de una necesidad que pueda resolver no dudes en ponerte en contacto conmigo en el siguiente formulario.</p>
-                <div class="row">
-                    <i class="fas fa-map-marker-alt icon"></i>
-                    <div class="info">
-                        <div class="contact-title">Ubicación</div>
-                        <div class="contact-sub">Madrid, España</div>
-                    </div>
+    <section class="seccion contacto sobre-negro" id="contact">
+        <div class="ancho">
+            <h2>Contacto</h2>
+            <div class="rejilla">
+                <div>
+                    <p>Preguntar siempre fue mejor que suponer, además es totalmente gratis.</p>
+                    <p>Si tienes cualquier duda acerca de una necesidad que pueda resolver, escríbeme con este formulario.</p>
+                    <dl class="mt-4">
+                        <dt>Ubicación</dt>
+                        <dd>Madrid, España</dd>
+                        <dt>Email</dt>
+                        <dd><a href="mailto:contacto@jondecasa.com">contacto@jondecasa.com</a></dd>
+                    </dl>
                 </div>
-                <div class="row">
-                    <i class="fas fa-envelope icon"></i>
-                    <div class="info">
-                        <div class="contact-title">Email</div>
-                        <div class="contact-sub">contacto@jondecasa.com</div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-12 col-md-6 animacionVisible ani-slide-right">
-                <form id="contact-form" method="post" action="{{route('mail.contacto')}}" role="form">
+                <form id="contact-form" method="post" action="{{ route('mail.contacto') }}">
                     @csrf
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="form_name">Nombre*</label>
-                                <input id="form_name" type="text" name="name" class="form-control" placeholder="Por favor, introduce tu nombre" required="required">
-                                @error('name')
-                                <div class="text-danger font-italic">*{{$message}}</div>
-                                @enderror
-                            </div>
+                    @if(session('success'))
+                        <div class="alert alert-success" role="status" data-respuesta>{{ session('success') }}</div>
+                    @elseif(session('error'))
+                        <div class="alert alert-danger" role="alert" data-respuesta>{{ session('error') }}</div>
+                    @elseif($errors->any())
+                        <div class="alert alert-danger" role="alert" data-respuesta>Revisa los campos marcados.</div>
+                    @endif
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label for="form_name">Nombre</label>
+                            <input id="form_name" type="text" name="name" class="form-control" autocomplete="name" value="{{ old('name') }}" required>
+                            @error('name')<p class="error">{{ $message }}</p>@enderror
                         </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label for="form_email">Email*</label>
-                                <input id="form_email" type="email" name="email" class="form-control" placeholder="Por favor, introduce tu email" required="required">
-                                @error('email')
-                                <div class="text-danger font-italic">*{{$message}}</div>
-                                @enderror
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-12">
-                            <div class="form-group">
-                                <label for="subject">Asunto</label>
-                                <input id="form_phone" type="text" name="subject" class="form-control" placeholder="Por favor, introduce el asunto.">
-                                <div class="help-block with-errors"></div>
-                            </div>
+                        <div class="form-group col-md-6">
+                            <label for="form_email">Email</label>
+                            <input id="form_email" type="email" name="email" class="form-control" autocomplete="email" value="{{ old('email') }}" required>
+                            @error('email')<p class="error">{{ $message }}</p>@enderror
                         </div>
                     </div>
-                    <div class="row">
-                        <div class="col-md-12">
-                            <div class="form-group">
-                                <label for="form_message">Mensaje*</label>
-                                <textarea id="form_message" name="message" class="form-control" placeholder="Mensaje" rows="4" required></textarea>
-                                @error('message')
-                                <div class="text-danger font-italic">*{{$message}}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="col-md-12">
-                            <input type="submit" class="btn button button-alt" value="Enviar">
-                        </div>
+                    <div class="form-group">
+                        <label for="form_subject">Asunto <span class="opcional">(opcional)</span></label>
+                        <input id="form_subject" type="text" name="subject" class="form-control" value="{{ old('subject') }}">
                     </div>
-
+                    <div class="form-group">
+                        <label for="form_message">Mensaje</label>
+                        <textarea id="form_message" name="message" class="form-control" rows="5" required>{{ old('message') }}</textarea>
+                        @error('message')<p class="error">{{ $message }}</p>@enderror
+                    </div>
+                    <button type="submit" class="button">Enviar mensaje</button>
                 </form>
             </div>
         </div>
-        @if(session('success'))
-        <div class="alert alert-success mt-2" role="alert">
-            <span>{{session('success')}}</span>
-        </div>
-        @elseif(session('error'))
-        <div class="alert alert-error mt-2" role="alert">
-            <span>{{session('error')}}</span>
-        </div>
-        @endif
-    </div>
-
-</section>
-
-
+    </section>
+</main>
 @endsection

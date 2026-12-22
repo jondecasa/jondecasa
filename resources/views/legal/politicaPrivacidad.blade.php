@@ -1,10 +1,11 @@
 @extends('layouts.index')
 
+@section('titulo', 'Política de privacidad')
+
 @section('cuerpo')
 
 @include('layouts.navFixed')
-<div class="pt-5"></div>
-<div class="max-width pt-5">
+<main id="contenido" class="articulo prosa">
     <h1>Privacy Policy for Jon de Casa</h1>
     <p>At JonDeCasa, accessible from https://www.jondecasa.com/, one of our main priorities is the privacy of our visitors. This Privacy Policy document contains types of information that is collected and recorded by JonDeCasa and how we use it.</p>
     <p>If you have additional questions or require more information about our Privacy Policy, do not hesitate to contact us.</p>
@@ -56,5 +57,5 @@
     <h2>Children's Information</h2>
     <p>Another part of our priority is adding protection for children while using the internet. We encourage parents and guardians to observe, participate in, and/or monitor and guide their online activity.</p>
     <p>JonDeCasa does not knowingly collect any Personal Identifiable Information from children under the age of 13. If you think that your child provided this kind of information on our website, we strongly encourage you to contact us immediately and we will do our best efforts to promptly remove such information from our records.</p>
-</div>
+</main>
 @endsection

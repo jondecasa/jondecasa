@@ -1,9 +1,11 @@
 @extends('layouts.index')
 
+@section('titulo', 'Consulta tu número')
+
 @section('cuerpo')
 @include('layouts.navFixed')
 <link rel="stylesheet" href="{{ asset('css/loteria.css') }}">
-<div class="container pb-5 lot-pagina">
+<main id="contenido" class="container pb-5 lot-pagina">
     @if($resultado === null)
         <h1>Consulta tu número de la Lotería de Navidad</h1>
         @include('loteria._formulario')
@@ -14,5 +16,5 @@
         <p class="text-muted">Necesitas un código sin usar. Este resultado puedes volver a verlo desde la página de tu pedido.</p>
         @include('loteria._formulario', ['vacio' => true])
     @endif
-</div>
+</main>
 @endsection

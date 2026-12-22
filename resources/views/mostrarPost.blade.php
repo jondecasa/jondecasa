@@ -1,9 +1,5 @@
 @extends('layouts.index')
 
-@section('cuerpo')
-
-@include('layouts.navFixed')
-
 @section('post', 'true')
 @section('titulo', $post->titulo. " | Jon de Casa")
 @section('keywords', $post->metaSeo)
@@ -14,47 +10,41 @@
 @section('publicado', $post->metaPublicado)
 @section('actualizado', $post->metaModificado)
 
-<div class="container">
-    <article class="noticia animacionVisible ani-slide-up animacion">
-        <div class="row">
-            @if($post->header)
-                <div class="col-12">
-                    <div class="noticiaHeader" style="background-image: url('{{asset("img/posts/".$post->header->ruta)}}')"></div>
-                </div>
+@section('cuerpo')
+
+@include('layouts.navFixed')
+
+<main id="contenido" class="articulo">
+    <article>
+        <header>
+            <h1>{{ $post->titulo }}</h1>
+            @if($post->fechaPublicacion)
+                <time datetime="{{ date('Y-m-d', strtotime($post->fechaPublicacion)) }}">{{ date('d/m/Y', strtotime($post->fechaPublicacion)) }}</time>
             @endif
-            <div class="col-12">
-                <h1><u>{{$post->titulo}}</u></h1>
-            </div>
-            <div class="col-12">
-                <div>{!! $post->contenido !!}</div>
-                @if($post->componente === 'loteria-navidad')
-                    @include('componentes.posts.loteria-navidad')
-                @endif
-            </div>
-        </div>
+        </header>
+
+        @if($post->header)
+            <img class="cabecera-post" src="{{ asset('img/posts/'.$post->header->ruta) }}" alt="{{ $post->header->altText }}" onerror="this.remove()">
+        @endif
+
+        <div class="prosa">{!! $post->contenido !!}</div>
+
+        @if($post->componente === 'loteria-navidad')
+            @include('componentes.posts.loteria-navidad')
+        @endif
     </article>
 
-    
-    <div class="otrosPosts d-flex my-3">
-        @if($postAnterior)
-            <div class="noticiaAnterior">
-                <i class="fas fa-chevron-left"></i>
-                <a href="{{$postAnterior->slug}}">{{$postAnterior->titulo}}</a>
-            </div>
-        @endif
-        @if($postPosterior)
-            <div class="noticiaPosterior">
-                <a href="{{$postPosterior->slug}}">{{$postPosterior->titulo}}</a>
-                <i class="fas fa-chevron-right"></i>
-            </div>
-        @endif
-    </div>
-    <div class="botonVolver d-flex flex-row-reverse my-3">
-        <a href="{{url('/blog')}}">
-            <button type="button" class="btn button button-alt">
-                <i class="fa fa-arrow-circle-left"></i> Volver al Blog
-            </button>
-        </a>
-    </div>
-</div>
+    @if($postAnterior || $postPosterior)
+        <nav class="otros-posts" aria-label="Más entradas">
+            @if($postAnterior)
+                <a href="{{ url('blog/'.$postAnterior->slug) }}"><small>Anterior</small>{{ $postAnterior->titulo }}</a>
+            @endif
+            @if($postPosterior)
+                <a class="siguiente" href="{{ url('blog/'.$postPosterior->slug) }}"><small>Siguiente</small>{{ $postPosterior->titulo }}</a>
+            @endif
+        </nav>
+    @endif
+
+    <p class="volver"><a class="button button-linea button-medium" href="{{ url('/blog') }}">Volver al blog</a></p>
+</main>
 @endsection

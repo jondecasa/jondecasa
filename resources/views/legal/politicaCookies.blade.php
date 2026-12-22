@@ -1,11 +1,12 @@
 @extends('layouts.index')
 
+@section('titulo', 'Política de cookies')
+
 @section('cuerpo')
 
 @include('layouts.navFixed')
 
-<div class="pt-5"></div>
-<div class="max-width pt-5">
+<main id="contenido" class="articulo prosa">
     <h1>POLITICA DE COOKIES</h1>
     <p>Cookie es un fichero que se descarga en su ordenador al acceder a determinadas páginas web. Las cookies permiten a una página web, entre otras cosas, almacenar y recuperar información sobre los hábitos de navegación de un usuario o de su equipo y, dependiendo de la información que contengan y de la forma en que utilice su equipo, pueden utilizarse para reconocer al usuario. El navegador del usuario memoriza cookies en el disco duro solamente durante la sesión actual ocupando un espacio de memoria mínimo y no perjudicando al ordenador. Las cookies no contienen ninguna clase de información personal específica, y la mayoría de las mismas se borran del disco duro al finalizar la sesión de navegador (las denominadas cookies de sesión).</p>
     <p>La mayoría de los navegadores aceptan como estándar a las cookies y, con independencia de las mismas, permiten o impiden en los ajustes de seguridad las cookies temporales o memorizadas.</p>
@@ -25,5 +26,5 @@
         <li><a href="http://support.apple.com/kb/ph5042" target="_blank">Safari</a></li>
     </ul>
     <p>Si tiene dudas sobre esta política de cookies, puede contactar con nosotros.</p>
-</div>
+</main>
 @endsection

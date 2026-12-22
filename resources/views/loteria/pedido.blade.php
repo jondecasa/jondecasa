@@ -1,9 +1,11 @@
 @extends('layouts.index')
 
+@section('titulo', 'Tus códigos')
+
 @section('cuerpo')
 @include('layouts.navFixed')
 <link rel="stylesheet" href="{{ asset('css/loteria.css') }}">
-<div class="container pb-5 lot-pagina">
+<main id="contenido" class="container pb-5 lot-pagina">
     @if($pedido->pagado())
         <h1>Tus códigos</h1>
         <p>Guárdalos o guarda esta página.@if($pedido->email) También los enviamos a {{ $pedido->email }}.@endif</p>
@@ -33,5 +35,5 @@
         <h1>Pedido {{ $pedido->estado }}</h1>
         <p>Este pedido no tiene códigos activos.</p>
     @endif
-</div>
+</main>
 @endsection

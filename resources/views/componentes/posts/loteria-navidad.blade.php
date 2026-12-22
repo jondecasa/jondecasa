@@ -1,4 +1,4 @@
-<section class="my-4">
+<section class="consulta my-5">
     <div class="card mb-4">
         <div class="card-body">
             <h2 class="h4">Consulta tu número</h2>
@@ -31,7 +31,7 @@
                         <input type="checkbox" class="form-check-input" id="acepto" name="acepto" value="1" required>
                         <label class="form-check-label" for="acepto">Quiero recibir los códigos al momento y entiendo que por ello pierdo el derecho de desistimiento.</label>
                     </div>
-                    <button type="submit" class="btn button button-alt">Comprar {{ config('loteria.codigos_por_pack') }} códigos</button>
+                    <button type="submit" class="button">Comprar {{ config('loteria.codigos_por_pack') }} códigos</button>
                 </form>
             @else
                 <p class="text-muted">La venta se abrirá próximamente.</p>

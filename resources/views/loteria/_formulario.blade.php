@@ -15,5 +15,5 @@
         </div>
     </div>
     <p class="text-muted">Cada código se queda asociado al primer número que consultes.</p>
-    <button type="submit" class="btn button button-alt">Consultar</button>
+    <button type="submit" class="button">Consultar</button>
 </form>
