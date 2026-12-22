@@ -4,7 +4,7 @@ namespace App\Services\Loteria;
 
 /**
  * Histórico de premios de la Lotería de Navidad. Cuando estén las tablas, crear una
- * implementación y enlazarla en AppServiceProvider en lugar de HistoricoPendiente.
+ * implementación y enlazarla en AppServiceProvider en lugar de HistoricoTabla.
  */
 interface HistoricoLoteria
 {

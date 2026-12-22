@@ -27,7 +27,12 @@ class EstadisticasNumero
             $anios[] = (int) $premio['anio'];
 
             if ($premio['numero'] === $numero) {
-                $apariciones[] = ['anio' => (int) $premio['anio'], 'premio' => $premio['premio']];
+                $apariciones[] = [
+                    'anio' => (int) $premio['anio'],
+                    'premio' => $premio['premio'],
+                    // El histórico guarda el premio por serie; un décimo es la décima parte.
+                    'decimo' => isset($premio['dinero']) ? intdiv($premio['dinero'], 10) : null,
+                ];
             }
 
             foreach ($terminaciones as $n => &$fila) {

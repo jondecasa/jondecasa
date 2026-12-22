@@ -226,6 +226,36 @@ class LoteriaTest extends TestCase
         $this->assertSame(2010, $r['terminaciones'][0]['gordo_ultimo']);
     }
 
+    public function test_lee_el_historico_de_la_tabla()
+    {
+        $historico = app(HistoricoLoteria::class);
+        $this->assertFalse($historico->disponible());
+
+        $filas = [
+            ['05490', 4000000], ['04074', 1250000], ['45250', 500000], ['25296', 200000],
+            ['24492', 60000], ['05489', 20000], ['11111', 1000], ['11111', 1000],
+            // Basura de la importación
+            ['4074', 0], ['22ded', 0],
+        ];
+        foreach ($filas as [$numero, $dinero]) {
+            \DB::table('loteria')->insert(['numero' => $numero, 'dinero' => $dinero, 'puesto' => '', 'anio' => 2022]);
+        }
+
+        $this->assertTrue($historico->disponible());
+        $premios = collect($historico->premios())->pluck('premio', 'numero');
+
+        $this->assertCount(7, $premios);
+        $this->assertCount(7, iterator_to_array($historico->premios(), false));
+        $this->assertSame('Gordo', $premios['05490']);
+        $this->assertSame('5.º premio', $premios['24492']);
+        $this->assertSame('Aproximación', $premios['05489']);
+        $this->assertSame('Pedrea, centena o terminación', $premios['11111']);
+
+        $codigo = $this->pedido(['estado' => 'pagado'])->codigos()->create(['codigo' => 'ABCD-EFGH-JKLM']);
+        $this->post('/loteria/consultar', ['codigo' => $codigo->codigo, 'numero' => '05490'])
+            ->assertOk()->assertSee('Gordo')->assertSee('400.000 €');
+    }
+
     public function test_un_reembolso_invalida_los_codigos()
     {
         $this->historico();

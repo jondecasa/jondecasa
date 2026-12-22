@@ -18,10 +18,14 @@
         @if(count($resultado['apariciones']))
             <p>Ha salido premiado <strong>{{ count($resultado['apariciones']) }}</strong> {{ count($resultado['apariciones']) === 1 ? 'vez' : 'veces' }}.</p>
             <table class="table">
-                <thead><tr><th>Año</th><th>Premio</th></tr></thead>
+                <thead><tr><th>Año</th><th>Premio</th><th>Al décimo</th></tr></thead>
                 <tbody>
                     @foreach($resultado['apariciones'] as $fila)
-                        <tr><td>{{ $fila['anio'] }}</td><td>{{ $fila['premio'] }}</td></tr>
+                        <tr>
+                            <td>{{ $fila['anio'] }}</td>
+                            <td>{{ $fila['premio'] }}</td>
+                            <td>{{ $fila['decimo'] === null ? '—' : number_format($fila['decimo'], 0, ',', '.').' €' }}</td>
+                        </tr>
                     @endforeach
                 </tbody>
             </table>
