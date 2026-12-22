@@ -13,11 +13,21 @@ use Illuminate\Support\Facades\Schema;
  */
 class HistoricoTabla implements HistoricoLoteria
 {
-    private const PRINCIPALES = [EstadisticasNumero::GORDO, '2.º premio', '3.er premio', '4.º premio', '5.º premio'];
-
     public function disponible(): bool
     {
         return Schema::hasTable('loteria') && DB::table('loteria')->where('dinero', '>', 0)->exists();
+    }
+
+    public function periodo(): ?array
+    {
+        if (!$this->disponible()) {
+            return null;
+        }
+
+        $fila = DB::table('loteria')->where('dinero', '>', 0)
+            ->selectRaw('MIN(anio) as desde, MAX(anio) as hasta')->first();
+
+        return [(int) $fila->desde, (int) $fila->hasta];
     }
 
     public function premios(): iterable
@@ -44,7 +54,7 @@ class HistoricoTabla implements HistoricoLoteria
             yield [
                 'anio' => (int) $fila->anio,
                 'numero' => str_pad($fila->numero, config('loteria.cifras'), '0', STR_PAD_LEFT),
-                'premio' => self::PRINCIPALES[$puesto]
+                'premio' => EstadisticasNumero::PRINCIPALES[$puesto]
                     ?? ($mayor === end($delAnio) ? 'Pedrea, centena o terminación' : 'Aproximación'),
                 'dinero' => (int) $fila->total,
             ];

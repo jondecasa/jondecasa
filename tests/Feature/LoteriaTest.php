@@ -104,6 +104,11 @@ class LoteriaTest extends TestCase
                 return true;
             }
 
+            public function periodo(): ?array
+            {
+                return [1990, 2015];
+            }
+
             public function premios(): iterable
             {
                 return [
@@ -232,6 +237,7 @@ class LoteriaTest extends TestCase
         $this->post('/loteria/consultar', ['codigo' => 'abcdefghjklm', 'numero' => '12345'])
             ->assertOk()->assertSee('Histórico de 1990 a 2015')->assertSee('2001');
         $this->post('/loteria/consultar', ['codigo' => $codigo->codigo, 'numero' => '12345'])->assertOk();
+        $this->get('/loteria/pedido/'.$codigo->pedido->token)->assertSee('Ver el 12345');
         $this->post('/loteria/consultar', ['codigo' => $codigo->codigo, 'numero' => '54321'])
             ->assertSessionHasErrors('codigo');
 
@@ -250,6 +256,33 @@ class LoteriaTest extends TestCase
         $this->assertSame(2010, $r['terminaciones'][0]['gordo_ultimo']);
     }
 
+    public function test_resume_el_numero_sorteo_a_sorteo()
+    {
+        $premios = [
+            ['anio' => 2003, 'premio' => 'Gordo', 'numero' => '42473', 'dinero' => 2000000],
+            ['anio' => 2003, 'premio' => 'Pedrea, centena o terminación', 'numero' => '65900', 'dinero' => 1000],
+            ['anio' => 2022, 'premio' => 'Gordo', 'numero' => '05490', 'dinero' => 4000000],
+            ['anio' => 2022, 'premio' => 'Pedrea, centena o terminación', 'numero' => '99000', 'dinero' => 1000],
+            ['anio' => 2023, 'premio' => 'Pedrea, centena o terminación', 'numero' => '70000', 'dinero' => 1000],
+            ['anio' => 2023, 'premio' => 'Gordo', 'numero' => '88000', 'dinero' => 4000000],
+        ];
+        $r = \App\Services\Loteria\EstadisticasNumero::calcular('70000', $premios);
+
+        // En 2003 el bombo llegaba a 65.999; en 2022 solo reintegro y en 2023, pedrea y reintegro.
+        $this->assertSame(['fuera', 'reintegro', 'premio'], array_column($r['sorteos'], 'tipo'));
+        $this->assertSame(2, $r['jugados']);
+        $this->assertSame(2, $r['reintegros']);
+        $this->assertSame(40, $r['gastado']);
+        $this->assertSame(140, $r['ganado']);
+        $this->assertSame(0, $r['principales']);
+
+        // Acaba en 0 como el Gordo de 2022; el propio Gordo no cobra además el reintegro.
+        $gordo = \App\Services\Loteria\EstadisticasNumero::calcular('05490', $premios);
+        $this->assertSame(400000 + 20, $gordo['ganado']);
+        $this->assertSame(1, $gordo['reintegros']);
+        $this->assertSame(1, $gordo['principales']);
+    }
+
     public function test_lee_el_historico_de_la_tabla()
     {
         $historico = app(HistoricoLoteria::class);
@@ -266,6 +299,7 @@ class LoteriaTest extends TestCase
         }
 
         $this->assertTrue($historico->disponible());
+        $this->assertSame([2022, 2022], $historico->periodo());
         $premios = collect($historico->premios())->pluck('premio', 'numero');
 
         $this->assertCount(7, $premios);

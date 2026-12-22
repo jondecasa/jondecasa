@@ -1,0 +1,49 @@
+/* Resultado de la consulta de la Lotería. Rampa morada: nada < reintegro < premio < gran premio. */
+/* La barra de navegación es fija y en pantallas medianas ocupa dos líneas. */
+.lot-pagina { padding-top: 140px; }
+
+.lot { color: #1f1b21; }
+.lot ol, .lot ul { list-style: none; }
+
+.lot-cabecera { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; margin-bottom: 24px; }
+.lot-cabecera > div + div { flex: 1; min-width: 280px; }
+.lot-decimo {
+    font-family: 'Ubuntu Mono', monospace; font-size: 3.5rem; font-weight: 700; letter-spacing: .08em;
+    color: #5c005c; border: 2px dashed #a34ca9; border-radius: 12px; padding: 4px 20px; background: #faf5fb;
+}
+
+.lot-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 8px; }
+.lot-cifras div { border: 1px solid #e6e3e8; border-radius: 10px; padding: 14px; }
+.lot-cifras strong { display: block; font-size: 2rem; line-height: 1.1; }
+.lot-cifras span { color: #6c6670; font-size: .85rem; }
+
+.lot-bloque { padding: 28px 0 0; }
+
+.lot-principal { background: #5c005c; color: #fff; }
+.lot-premio { background: #a34ca9; color: #fff; }
+.lot-reintegro { background: #c98fd0; color: #1f1b21; }
+.lot-nada { background: #f0eef1; color: #6c6670; }
+.lot-fuera { border: 1px dashed #c9c6cc; color: #6c6670; }
+.lot-gris { background: #b4b0b8; }
+
+.lot-leyenda { display: flex; flex-wrap: wrap; gap: 16px; font-size: .85rem; margin-bottom: 10px; }
+.lot-leyenda i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+.lot-anios { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 4px; }
+.lot-anios li { border-radius: 6px; padding: 8px 4px; text-align: center; }
+.lot-anios span { display: block; font-size: .75rem; }
+.lot-anios b { font-size: .9rem; white-space: nowrap; }
+
+.lot-barra { display: grid; grid-template-columns: 90px 1fr 100px; align-items: center; gap: 10px; margin-bottom: 8px; }
+.lot-barra i { display: block; height: 18px; min-width: 2px; border-radius: 0 4px 4px 0; }
+.lot-barra b { text-align: right; white-space: nowrap; }
+.lot-balance { font-size: 1.15rem; margin-top: 8px; }
+
+.lot-columnas { display: flex; gap: 2px; max-width: 520px; }
+.lot-columnas li { flex: 1; text-align: center; }
+.lot-columnas li > div { height: 130px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; border-bottom: 1px solid #c9c6cc; }
+.lot-columnas i { display: block; width: 60%; max-width: 24px; border-radius: 4px 4px 0 0; background: #b4b0b8; }
+.lot-columnas b { font-size: .8rem; font-weight: 400; margin-bottom: 2px; }
+.lot-columnas span { display: block; margin-top: 4px; font-family: 'Ubuntu Mono', monospace; }
+.lot-columnas .lot-mia i { background: #5c005c; }
+.lot-columnas .lot-mia b, .lot-columnas .lot-mia span { font-weight: 700; color: #5c005c; }

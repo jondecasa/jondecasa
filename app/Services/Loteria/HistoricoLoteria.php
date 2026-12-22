@@ -10,6 +10,9 @@ interface HistoricoLoteria
 {
     public function disponible(): bool;
 
+    /** @return array{0: int, 1: int}|null primer y último año con datos */
+    public function periodo(): ?array;
+
     /**
      * Todos los premios del histórico, uno por número premiado y año.
      * El primer premio se llama EstadisticasNumero::GORDO y el número va con sus

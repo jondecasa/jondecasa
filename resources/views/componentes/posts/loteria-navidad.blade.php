@@ -2,7 +2,14 @@
     <div class="card mb-4">
         <div class="card-body">
             <h2 class="h4">Consulta tu número</h2>
-            <p>Cuántas veces ha salido premiado y qué ha pasado con sus terminaciones.</p>
+            @php($periodo = app(\App\Services\Loteria\HistoricoLoteria::class)->periodo())
+            <p>Todo lo que ha hecho un número en el sorteo de Navidad{{ $periodo ? ' de '.$periodo[0].' a '.$periodo[1] : '' }}.</p>
+            <ul class="pl-4 mb-3">
+                <li>Cuántas veces ha tenido premio, con pedrea o sin ella, y si es más o menos de lo normal.</li>
+                <li>Un gráfico año a año con lo que habría cobrado un décimo, reintegro incluido.</li>
+                <li>Cuánto habrías gastado y recuperado jugándolo todos los años.</li>
+                <li>Cómo les ha ido en el Gordo a sus terminaciones.</li>
+            </ul>
             @include('loteria._formulario')
         </div>
     </div>
