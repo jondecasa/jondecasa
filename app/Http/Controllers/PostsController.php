@@ -77,9 +77,12 @@ class PostsController extends Controller
                 ->with("success", "Insertado correctamente");
     }
 
+    // El panel no tiene ficha propia: /posts/{id o slug} lleva al post publicado
     public function show($id)
     {
-        //
+        $post = Posts::where(ctype_digit($id) ? "id" : "slug", $id)->firstOrFail();
+
+        return redirect("/blog/".$post->slug);
     }
 
     public function edit(Posts $post)

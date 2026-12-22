@@ -43,6 +43,18 @@ class LoteriaTest extends TestCase
             ->assertSee('numeros-loteria-navidad');
     }
 
+    public function test_la_ruta_del_panel_de_un_post_lleva_al_blog(): void
+    {
+        $this->seed(PostLoteriaNavidadSeeder::class);
+        $post = \App\Models\Posts::where('slug', 'numeros-loteria-navidad')->firstOrFail();
+        $this->actingAs(\App\Models\User::factory()->create());
+
+        foreach ([$post->id, $post->slug] as $clave) {
+            $this->get('/posts/'.$clave)->assertRedirect('/blog/numeros-loteria-navidad');
+        }
+        $this->get('/posts/no-existe')->assertNotFound();
+    }
+
     private function pedido(array $extra = []): LoteriaPedido
     {
         return LoteriaPedido::create($extra + [
