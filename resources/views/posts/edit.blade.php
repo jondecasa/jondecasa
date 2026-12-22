@@ -15,7 +15,9 @@
         @csrf
         @method("PUT")
 
-        <img src="{{url("/img/posts")."/".$post->header->ruta}}" width=100/>
+        @if($post->header)
+            <img src="{{url("/img/posts")."/".$post->header->ruta}}" width=100/>
+        @endif
         <div class="row">
             <div class="col">
                 <label for="header">Header</label>
@@ -23,7 +25,7 @@
             </div>
             <div class="col">
                 <label for="altText">Texto Alt</label>
-                <input type="text" id="altText" name="altText" class="form-control" value="{{old('titulo', $post->header->altText)}}">
+                <input type="text" id="altText" name="altText" class="form-control" value="{{old('altText', $post->header?->altText)}}">
             </div>
         </div>
         

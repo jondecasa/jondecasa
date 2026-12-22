@@ -32,6 +32,17 @@ class LoteriaTest extends TestCase
         Mail::fake();
     }
 
+    public function test_el_post_sin_cabecera_se_puede_editar(): void
+    {
+        $this->seed(PostLoteriaNavidadSeeder::class);
+        $post = \App\Models\Posts::where('slug', 'numeros-loteria-navidad')->firstOrFail();
+
+        $this->actingAs(\App\Models\User::factory()->create())
+            ->get(route('posts.edit', $post->id))
+            ->assertOk()
+            ->assertSee('numeros-loteria-navidad');
+    }
+
     private function pedido(array $extra = []): LoteriaPedido
     {
         return LoteriaPedido::create($extra + [
