@@ -50,7 +50,7 @@ class LoteriaController extends Controller
             $sesion = $pasarela->crearSesion([
                 'mode' => 'payment',
                 'locale' => 'es',
-                'client_reference_id' => (string) $pedido->id,
+                'client_reference_id' => 'loteria-'.$pedido->id,
                 'line_items' => [[
                     'quantity' => 1,
                     'price_data' => [
