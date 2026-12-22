@@ -9,8 +9,8 @@
         <div class="ancho">
             <h1><span>Jon</span> <span>de Casa</span></h1>
             <p class="soy">
-                <span class="sr-only">Soy analista y desarrollador</span>
-                <span aria-hidden="true">Soy <span class="escribe" data-palabras="analista,desarrollador">analista y desarrollador</span></span>
+                <span class="sr-only">Soy analista, desarrollador y Tech Lead</span>
+                <span aria-hidden="true">Soy <span class="escribe" data-palabras="analista,desarrollador,Tech Lead">analista, desarrollador y Tech Lead</span></span>
             </p>
             <p>Hago webs y aplicaciones a medida desde Madrid.</p>
             <div class="acciones">
