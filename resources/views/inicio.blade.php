@@ -8,7 +8,11 @@
     <section class="portada sobre-negro" id="home">
         <div class="ancho">
             <h1><span>Jon</span> <span>de Casa</span></h1>
-            <p>Analista y desarrollador en Madrid. Hago webs y aplicaciones a medida.</p>
+            <p class="soy">
+                <span class="sr-only">Soy analista y desarrollador</span>
+                <span aria-hidden="true">Soy <span class="escribe" data-palabras="analista,desarrollador">analista y desarrollador</span></span>
+            </p>
+            <p>Hago webs y aplicaciones a medida desde Madrid.</p>
             <div class="acciones">
                 <a href="#contact" class="button">Hablemos</a>
                 <a href="#projects" class="button button-linea">Ver proyectos</a>

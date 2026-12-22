@@ -36,6 +36,32 @@
         });
     });
 
+    // Portada: se escribe y se borra cada oficio. Sin animaciones, se lee la frase entera.
+    var escribe = document.querySelector('.escribe');
+    if (escribe && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        var palabras = escribe.dataset.palabras.split(',');
+        var turno = 0, letras = 0, borrando = false;
+        escribe.textContent = '';
+        escribe.classList.add('activo');
+
+        (function teclear() {
+            var palabra = palabras[turno];
+            letras += borrando ? -1 : 1;
+            escribe.textContent = palabra.slice(0, letras);
+
+            var espera = borrando ? 50 : 100;
+            if (!borrando && letras === palabra.length) {
+                borrando = true;
+                espera = 1600;
+            } else if (borrando && letras === 0) {
+                borrando = false;
+                turno = (turno + 1) % palabras.length;
+                espera = 400;
+            }
+            setTimeout(teclear, espera);
+        })();
+    }
+
     var subir = document.querySelector('.subir');
     if (subir) {
         window.addEventListener('scroll', function () {
