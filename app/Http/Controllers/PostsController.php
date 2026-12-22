@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use App\Models\Posts;
 use App\Models\Headers;
 use Carbon\Carbon;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Str;
 
 class PostsController extends Controller
 {
@@ -40,23 +42,8 @@ class PostsController extends Controller
         ]);
 
         $header = new Headers;
-        if($request->file('header')){
-            $file = $request->file('header');
-            $filename = date('Y-m-d_').$file->getClientOriginalName();
-            $file->move(public_path('img/posts/'), $filename);
-            
-            $filepath = public_path('img/posts/'.$filename);
-            try {
-                \Tinify\setKey(env("TINIFY_API_KEY"));
-                $source = \Tinify\fromFile($filepath);
-                $source->toFile($filepath);
-            } catch(Exception $e) {
-                // Something else went wrong, unrelated to the Tinify API.
-            } 
-            $header->ruta = $filename;
-            $header->altText = $valido["altText"];
-        }
-    
+        $header->ruta = $this->guardarImagen($request->file('header'));
+        $header->altText = $request->input('altText');
         $header->save();
 
         
@@ -67,7 +54,7 @@ class PostsController extends Controller
         $valido["fechaPublicacion"] = Carbon::now();
 
         //Para incrustar el contenido con las html tags
-        $valido["contenido"] = $_POST["contenido"];
+        $valido["contenido"] = (string) $request->input("contenido");
         
         isset($valido["visible"]) && $valido["visible"] == "on" ? $valido["visible"]="S":$valido["visible"]="N";
 
@@ -93,6 +80,8 @@ class PostsController extends Controller
     public function update(Request $request, Posts $post)
     {
         $valido = $request->validate([
+            'header' => 'nullable|mimes:png,jpg,jpeg,gif',
+            'altText' => 'nullable|max:100',
             'titulo' => 'required|max:100',
             'slug' => ['required', 'unique:posts,slug,'.$post->id, 'max:110'],
             'metaSeo' => 'max:100',
@@ -103,11 +92,22 @@ class PostsController extends Controller
             
         ]);
         //Para incrustar el contenido con las html tags
-        $valido["contenido"] = $_POST["contenido"];
+        $valido["contenido"] = (string) $request->input("contenido");
 
 
         isset($valido["visible"]) && $valido["visible"] == "on" ? $valido["visible"]="S":$valido["visible"]="N";
         
+        if ($request->hasFile('header')) {
+            $header = new Headers;
+            $header->ruta = $this->guardarImagen($request->file('header'));
+            $header->altText = $request->input('altText');
+            $header->save();
+            $valido["header_id"] = $header->id;
+        } elseif ($post->header) {
+            $post->header->altText = $request->input('altText');
+            $post->header->save();
+        }
+
         $post->update($valido);
         
         return redirect()->route("posts.index")
@@ -124,7 +124,32 @@ class PostsController extends Controller
         
     }
 
+    /** Guarda la imagen de cabecera en public/img/posts y devuelve su nombre. */
+    private function guardarImagen(UploadedFile $file): string
+    {
+        // Sin espacios ni apóstrofos: el nombre va dentro de un url('...') de CSS.
+        $nombre = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'imagen';
+        $filename = date('Y-m-d_His_').$nombre.'.'.$file->extension();
+        $file->move(public_path('img/posts'), $filename);
+
+        // La compresión es opcional: si Tinify falla, se queda la original.
+        if ($clave = config('services.tinify.key')) {
+            try {
+                \Tinify\setKey($clave);
+                $filepath = public_path('img/posts/'.$filename);
+                \Tinify\fromFile($filepath)->toFile($filepath);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
+        return $filename;
+    }
+
     public function subirImagen(Request $request){
+
+        // Solo imágenes: lo subido queda público en el servidor.
+        $request->validate(['file' => 'required|mimes:png,jpg,jpeg,gif,webp']);
 
         // $imgpath = request()->file->store("posts", "public");
         // // $imgpath = $request->file('file')->storeAs("public", "nombre.png");
@@ -155,7 +180,7 @@ class PostsController extends Controller
         $filepath = public_path($destinationPath.$filename);
  
         try {
-            \Tinify\setKey(env("TINIFY_API_KEY"));
+            \Tinify\setKey(config('services.tinify.key'));
             $source = \Tinify\fromFile($filepath);
             // $source->preserve("copyright", "creation");
             [$width, $height] = getimagesize($filepath);

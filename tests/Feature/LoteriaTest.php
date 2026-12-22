@@ -43,6 +43,33 @@ class LoteriaTest extends TestCase
             ->assertSee('numeros-loteria-navidad');
     }
 
+    public function test_al_editar_un_post_se_guarda_la_imagen_de_cabecera(): void
+    {
+        $publico = sys_get_temp_dir().'/jondecasa-'.Str::random(8);
+        $this->app->usePublicPath($publico);
+        config(['services.tinify.key' => null]);
+        $this->seed(PostLoteriaNavidadSeeder::class);
+        $post = \App\Models\Posts::where('slug', 'numeros-loteria-navidad')->firstOrFail();
+
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+
+        $this->actingAs(\App\Models\User::factory()->create())
+            ->put(route('posts.update', $post->id), [
+                'titulo' => $post->titulo,
+                'slug' => $post->slug,
+                'contenido' => '<p>Texto</p>',
+                'altText' => 'Bombo',
+                'header' => \Illuminate\Http\UploadedFile::fake()->createWithContent("Foto d'un bombo.png", $png),
+            ])->assertSessionHasNoErrors()->assertRedirect(route('posts.index'));
+
+        $header = $post->fresh()->header;
+        $this->assertSame('Bombo', $header->altText);
+        $this->assertStringEndsWith('_foto-dun-bombo.png', $header->ruta);
+        $this->assertFileExists($publico.'/img/posts/'.$header->ruta);
+
+        \Illuminate\Support\Facades\File::deleteDirectory($publico);
+    }
+
     public function test_la_ruta_del_panel_de_un_post_lleva_al_blog(): void
     {
         $this->seed(PostLoteriaNavidadSeeder::class);

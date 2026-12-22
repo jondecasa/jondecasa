@@ -9,7 +9,7 @@
 @section('keywords', $post->metaSeo)
 @section('resumen', $post->resumen)
 @if($post->header && $post->header->ruta)
-    @section('header', asset("banners/".$post->header->ruta) )
+    @section('header', asset("img/posts/".$post->header->ruta) )
 @endif
 @section('publicado', $post->metaPublicado)
 @section('actualizado', $post->metaModificado)

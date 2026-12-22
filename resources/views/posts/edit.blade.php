@@ -15,6 +15,10 @@
         @csrf
         @method("PUT")
 
+        @if($errors->any())
+            <div class="alert alert-danger">{{ $errors->first() }}</div>
+        @endif
+
         @if($post->header)
             <img src="{{url("/img/posts")."/".$post->header->ruta}}" width=100/>
         @endif
