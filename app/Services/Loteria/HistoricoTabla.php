@@ -28,24 +28,25 @@ class HistoricoTabla implements HistoricoLoteria
             ->groupBy('anio')
             ->map(fn ($filas) => $filas->pluck('dinero')->map(fn ($d) => (int) $d)->all());
 
-        // Una fila por número y año: hay importaciones con filas repetidas.
+        // Una entrada por número y año. Varias filas son varios premios (p. ej. pedrea y
+        // terminación): el puesto lo marca el mayor y el importe es la suma.
         $filas = DB::table('loteria')
-            ->select('anio', 'numero')->selectRaw('MAX(dinero) as dinero')
+            ->select('anio', 'numero')->selectRaw('MAX(dinero) as mayor, SUM(dinero) as total')
             ->where('dinero', '>', 0)
             ->groupBy('anio', 'numero')
             ->cursor();
 
         foreach ($filas as $fila) {
-            $dinero = (int) $fila->dinero;
+            $mayor = (int) $fila->mayor;
             $delAnio = $importes[$fila->anio];
-            $puesto = array_search($dinero, $delAnio, true);
+            $puesto = array_search($mayor, $delAnio, true);
 
             yield [
                 'anio' => (int) $fila->anio,
                 'numero' => str_pad($fila->numero, config('loteria.cifras'), '0', STR_PAD_LEFT),
                 'premio' => self::PRINCIPALES[$puesto]
-                    ?? ($dinero === end($delAnio) ? 'Pedrea, centena o terminación' : 'Aproximación'),
-                'dinero' => $dinero,
+                    ?? ($mayor === end($delAnio) ? 'Pedrea, centena o terminación' : 'Aproximación'),
+                'dinero' => (int) $fila->total,
             ];
         }
     }

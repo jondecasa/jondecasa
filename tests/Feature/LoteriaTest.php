@@ -250,6 +250,8 @@ class LoteriaTest extends TestCase
         $this->assertSame('5.º premio', $premios['24492']);
         $this->assertSame('Aproximación', $premios['05489']);
         $this->assertSame('Pedrea, centena o terminación', $premios['11111']);
+        // Dos premios en el mismo año se suman.
+        $this->assertSame(2000, collect($historico->premios())->firstWhere('numero', '11111')['dinero']);
 
         $codigo = $this->pedido(['estado' => 'pagado'])->codigos()->create(['codigo' => 'ABCD-EFGH-JKLM']);
         $this->post('/loteria/consultar', ['codigo' => $codigo->codigo, 'numero' => '05490'])
