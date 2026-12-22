@@ -50,6 +50,9 @@ class LoteriaController extends Controller
             $sesion = $pasarela->crearSesion([
                 'mode' => 'payment',
                 'locale' => 'es',
+                // La cuenta de Stripe es compartida: sin esto saldría el nombre de la otra web.
+                'branding_settings' => ['display_name' => 'jondecasa.com'],
+                'payment_intent_data' => ['statement_descriptor_suffix' => 'JONDECASA'],
                 'client_reference_id' => 'loteria-'.$pedido->id,
                 'line_items' => [[
                     'quantity' => 1,
