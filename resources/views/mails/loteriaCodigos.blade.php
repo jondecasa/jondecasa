@@ -8,4 +8,6 @@
 
 <p>Cada código sirve para consultar un número: <a href="{{ route('loteria.consultar') }}">{{ route('loteria.consultar') }}</a></p>
 
+<p>Al comprar pediste recibir los códigos al momento y aceptaste que, por ello, pierdes el derecho de desistimiento.</p>
+
 <p>Son códigos para consultar datos históricos. No son décimos ni participaciones de lotería.</p>

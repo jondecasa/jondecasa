@@ -167,6 +167,11 @@ class LoteriaTest extends TestCase
         $this->assertSame('pagado', LoteriaPedido::first()->estado);
         $this->assertMatchesRegularExpression('/^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/', LoteriaCodigo::first()->codigo);
         Mail::assertSent(LoteriaCodigosMail::class, 1);
+        // La ley exige confirmar por escrito la renuncia al desistimiento.
+        $this->assertStringContainsString(
+            'pierdes el derecho de desistimiento',
+            (new LoteriaCodigosMail(LoteriaPedido::first()))->render()
+        );
     }
 
     public function test_el_webhook_rechaza_firmas_e_importes_incorrectos()
