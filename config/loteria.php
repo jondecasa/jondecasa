@@ -15,4 +15,7 @@ return [
     // Cifras de los números que se consultan en el histórico.
     'cifras' => 5,
 
+    // Destinatario por defecto de "php artisan loteria:prueba".
+    'email_prueba' => env('LOTERIA_EMAIL_PRUEBA'),
+
 ];

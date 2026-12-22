@@ -11,13 +11,17 @@ use Illuminate\Support\Facades\Mail;
 
 class EntregaPedido
 {
+    /** Fallo del último envío de correo, si lo hubo. */
+    public ?\Throwable $errorCorreo = null;
+
     /**
      * Genera los códigos de una sesión de Checkout pagada. Se puede llamar varias
      * veces (webhook y página de vuelta): solo la primera entrega.
      *
      * @param  object  $sesion  Stripe\Checkout\Session
+     * @param  int|null  $cantidad  códigos a generar; por defecto, los del pack
      */
-    public function entregar($sesion): ?LoteriaPedido
+    public function entregar($sesion, ?int $cantidad = null): ?LoteriaPedido
     {
         if (($sesion->payment_status ?? null) !== 'paid') {
             return null;
@@ -25,7 +29,9 @@ class EntregaPedido
 
         $nuevo = false;
 
-        $pedido = DB::transaction(function () use ($sesion, &$nuevo) {
+        $cantidad ??= config('loteria.codigos_por_pack');
+
+        $pedido = DB::transaction(function () use ($sesion, $cantidad, &$nuevo) {
             $pedido = LoteriaPedido::where('stripe_session_id', $sesion->id)->lockForUpdate()->first();
 
             if (!$pedido || $pedido->estado === 'pagado' || $pedido->estado === 'reembolsado') {
@@ -45,7 +51,7 @@ class EntregaPedido
             $pedido->stripe_payment_intent = $sesion->payment_intent ?? null;
             $pedido->save();
 
-            for ($i = 0; $i < config('loteria.codigos_por_pack'); $i++) {
+            for ($i = 0; $i < $cantidad; $i++) {
                 $pedido->codigos()->create(['codigo' => LoteriaCodigo::generar()]);
             }
 
@@ -60,6 +66,7 @@ class EntregaPedido
             } catch (\Throwable $e) {
                 // Los códigos ya se ven en la página del pedido: el correo no puede tumbar la entrega.
                 report($e);
+                $this->errorCorreo = $e;
             }
         }
 

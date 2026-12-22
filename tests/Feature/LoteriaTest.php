@@ -174,6 +174,25 @@ class LoteriaTest extends TestCase
         );
     }
 
+    public function test_el_comando_de_prueba_genera_codigos_y_manda_el_correo()
+    {
+        $this->artisan('loteria:prueba', ['email' => 'prueba@example.com'])->assertExitCode(0);
+
+        $this->assertSame(3, LoteriaCodigo::count());
+        $this->assertSame('pagado', LoteriaPedido::first()->estado);
+        $this->assertSame(0, LoteriaPedido::first()->importe_centimos);
+        Mail::assertSent(LoteriaCodigosMail::class, fn ($correo) => $correo->hasTo('prueba@example.com'));
+    }
+
+    public function test_el_comando_de_prueba_exige_un_correo()
+    {
+        config(['loteria.email_prueba' => null]);
+
+        $this->artisan('loteria:prueba')->assertExitCode(1);
+
+        $this->assertSame(0, LoteriaPedido::count());
+    }
+
     public function test_el_webhook_rechaza_firmas_e_importes_incorrectos()
     {
         $this->pedido();
