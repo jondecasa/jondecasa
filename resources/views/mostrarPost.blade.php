@@ -27,6 +27,9 @@
             </div>
             <div class="col-12">
                 <div>{!! $post->contenido !!}</div>
+                @if($post->componente === 'loteria-navidad')
+                    @include('componentes.posts.loteria-navidad')
+                @endif
             </div>
         </div>
     </article>

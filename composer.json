@@ -15,6 +15,7 @@
         "laravel/tinker": "^2.10",
         "spatie/laravel-cookie-consent": "^3.5",
         "spatie/laravel-sitemap": "^7.3",
+        "stripe/stripe-php": "^24.0",
         "tinify/tinify": "^1.6",
         "tinymce/tinymce": "^7.9"
     },

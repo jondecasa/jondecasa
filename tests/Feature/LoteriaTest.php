@@ -1,0 +1,216 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Mail\LoteriaCodigosMail;
+use App\Models\LoteriaCodigo;
+use App\Models\LoteriaPedido;
+use App\Services\Loteria\HistoricoLoteria;
+use App\Services\Loteria\PasarelaStripe;
+use Database\Seeders\PostLoteriaNavidadSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
+use Tests\TestCase;
+
+class LoteriaTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const SECRETO = 'whsec_prueba';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config([
+            'loteria.venta_activa' => true,
+            'loteria.precio_centimos' => 500,
+            'services.stripe.secret' => 'sk_test_prueba',
+            'services.stripe.webhook_secret' => self::SECRETO,
+        ]);
+        Mail::fake();
+    }
+
+    private function pedido(array $extra = []): LoteriaPedido
+    {
+        return LoteriaPedido::create($extra + [
+            'token' => (string) Str::uuid(),
+            'stripe_session_id' => 'cs_test_1',
+            'importe_centimos' => 500,
+            'moneda' => 'eur',
+            'estado' => 'pendiente',
+        ]);
+    }
+
+    private function webhook(string $tipo, array $objeto, string $secreto = self::SECRETO)
+    {
+        $cuerpo = json_encode([
+            'id' => 'evt_1',
+            'object' => 'event',
+            'type' => $tipo,
+            'data' => ['object' => $objeto],
+        ]);
+        $marca = time();
+        $firma = 't='.$marca.',v1='.hash_hmac('sha256', $marca.'.'.$cuerpo, $secreto);
+
+        return $this->call('POST', '/api/stripe/webhook', [], [], [], [
+            'HTTP_STRIPE_SIGNATURE' => $firma,
+            'CONTENT_TYPE' => 'application/json',
+        ], $cuerpo);
+    }
+
+    private function sesionPagada(int $importe = 500): array
+    {
+        return [
+            'id' => 'cs_test_1',
+            'object' => 'checkout.session',
+            'payment_status' => 'paid',
+            'amount_total' => $importe,
+            'currency' => 'eur',
+            'payment_intent' => 'pi_1',
+            'customer_details' => ['email' => 'comprador@example.com'],
+        ];
+    }
+
+    private function historico(): void
+    {
+        $this->app->instance(HistoricoLoteria::class, new class implements HistoricoLoteria {
+            public function disponible(): bool
+            {
+                return true;
+            }
+
+            public function premios(): iterable
+            {
+                return [
+                    ['anio' => 2001, 'premio' => 'Gordo', 'numero' => '12345'],
+                    ['anio' => 1990, 'premio' => '2º', 'numero' => '12345'],
+                    ['anio' => 2010, 'premio' => 'Gordo', 'numero' => '00045'],
+                    ['anio' => 2015, 'premio' => '3º', 'numero' => '99995'],
+                ];
+            }
+        });
+    }
+
+    public function test_el_post_muestra_el_consultor_y_la_compra()
+    {
+        $this->seed(PostLoteriaNavidadSeeder::class);
+
+        $this->get('/blog/numeros-loteria-navidad')
+            ->assertOk()
+            ->assertSee(route('loteria.consultar.enviar'), false)
+            ->assertSee(route('loteria.comprar'), false);
+    }
+
+    public function test_comprar_crea_el_pedido_y_redirige_a_stripe()
+    {
+        $this->mock(PasarelaStripe::class)->shouldReceive('crearSesion')->once()
+            ->andReturn((object) ['id' => 'cs_test_9', 'url' => 'https://checkout.stripe.com/c/pay/cs_test_9']);
+
+        $this->post('/loteria/comprar', ['acepto' => '1'])
+            ->assertStatus(303)
+            ->assertRedirect('https://checkout.stripe.com/c/pay/cs_test_9');
+
+        $this->assertDatabaseHas('loteria_pedidos', ['stripe_session_id' => 'cs_test_9', 'estado' => 'pendiente']);
+        $this->assertSame(0, LoteriaCodigo::count());
+    }
+
+    public function test_no_se_vende_sin_aceptar_ni_con_clave_real_sin_historico()
+    {
+        $this->post('/loteria/comprar')->assertSessionHasErrors('acepto');
+
+        config(['services.stripe.secret' => 'sk_live_x']);
+        $this->post('/loteria/comprar', ['acepto' => '1'])->assertSessionHasErrors('compra');
+
+        $this->assertSame(0, LoteriaPedido::count());
+    }
+
+    public function test_en_produccion_no_se_vende_con_claves_de_prueba()
+    {
+        $this->app['env'] = 'production';
+
+        $this->assertFalse(\App\Http\Controllers\LoteriaController::ventaDisponible());
+    }
+
+    public function test_el_webhook_entrega_cinco_codigos_una_sola_vez()
+    {
+        $this->pedido();
+
+        $this->webhook('checkout.session.completed', $this->sesionPagada())->assertOk();
+        $this->webhook('checkout.session.completed', $this->sesionPagada())->assertOk();
+
+        $this->assertSame(5, LoteriaCodigo::count());
+        $this->assertSame('pagado', LoteriaPedido::first()->estado);
+        $this->assertMatchesRegularExpression('/^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/', LoteriaCodigo::first()->codigo);
+        Mail::assertSent(LoteriaCodigosMail::class, 1);
+    }
+
+    public function test_el_webhook_rechaza_firmas_e_importes_incorrectos()
+    {
+        $this->pedido();
+
+        $this->webhook('checkout.session.completed', $this->sesionPagada(), 'whsec_otro')->assertStatus(400);
+        $this->webhook('checkout.session.completed', $this->sesionPagada(1))->assertOk();
+
+        $this->assertSame(0, LoteriaCodigo::count());
+    }
+
+    public function test_la_pagina_del_pedido_muestra_los_codigos()
+    {
+        $pedido = $this->pedido();
+        $this->webhook('checkout.session.completed', $this->sesionPagada());
+
+        $this->get('/loteria/pedido/'.$pedido->token)
+            ->assertOk()
+            ->assertSee(LoteriaCodigo::first()->codigo)
+            ->assertHeader('Referrer-Policy', 'no-referrer');
+    }
+
+    public function test_sin_historico_el_codigo_no_se_gasta()
+    {
+        $codigo = $this->pedido(['estado' => 'pagado'])->codigos()->create(['codigo' => 'ABCD-EFGH-JKLM']);
+
+        $this->post('/loteria/consultar', ['codigo' => $codigo->codigo, 'numero' => '12345'])
+            ->assertSessionHasErrors('codigo');
+
+        $this->assertNull($codigo->fresh()->numero_consultado);
+    }
+
+    public function test_cada_codigo_sirve_para_un_solo_numero()
+    {
+        $this->historico();
+        $codigo = $this->pedido(['estado' => 'pagado'])->codigos()->create(['codigo' => 'ABCD-EFGH-JKLM']);
+
+        $this->post('/loteria/consultar', ['codigo' => 'abcdefghjklm', 'numero' => '12345'])
+            ->assertOk()->assertSee('Histórico de 1990 a 2015')->assertSee('2001');
+        $this->post('/loteria/consultar', ['codigo' => $codigo->codigo, 'numero' => '12345'])->assertOk();
+        $this->post('/loteria/consultar', ['codigo' => $codigo->codigo, 'numero' => '54321'])
+            ->assertSessionHasErrors('codigo');
+
+        $this->assertSame('12345', $codigo->fresh()->numero_consultado);
+    }
+
+    public function test_cuenta_apariciones_y_terminaciones()
+    {
+        $this->historico();
+        $r = \App\Services\Loteria\EstadisticasNumero::calcular('12345', app(HistoricoLoteria::class)->premios());
+
+        $this->assertSame([2001, 1990], array_column($r['apariciones'], 'anio'));
+        $this->assertSame(['5', '45', '345', '2345'], array_column($r['terminaciones'], 'terminacion'));
+        $this->assertSame([2, 2, 1, 1], array_column($r['terminaciones'], 'gordo'));
+        $this->assertSame([4, 3, 2, 2], array_column($r['terminaciones'], 'total'));
+        $this->assertSame(2010, $r['terminaciones'][0]['gordo_ultimo']);
+    }
+
+    public function test_un_reembolso_invalida_los_codigos()
+    {
+        $this->historico();
+        $this->pedido();
+        $this->webhook('checkout.session.completed', $this->sesionPagada());
+        $this->webhook('charge.refunded', ['id' => 'ch_1', 'object' => 'charge', 'refunded' => true, 'payment_intent' => 'pi_1']);
+
+        $this->post('/loteria/consultar', ['codigo' => LoteriaCodigo::first()->codigo, 'numero' => '12345'])
+            ->assertSessionHasErrors('codigo');
+    }
+}

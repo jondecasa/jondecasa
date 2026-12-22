@@ -14,6 +14,9 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+// Webhook de Stripe: sin sesión ni CSRF, se autentica por la firma.
+Route::post('/stripe/webhook', 'StripeWebhookController@handle')->name('stripe.webhook');
+
 Route::middleware('auth:api')->get('/user', function (Request $request) {
     return $request->user();
 });

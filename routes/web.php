@@ -35,6 +35,12 @@ Route::get("/blog/{postUrl}", "PostsController@mostrarPost");
 Route::get("/politica-privacidad", "WebController@politicaPrivacidad");
 Route::get("/politica-cookies", "WebController@politicaCookies");
 
+// Packs de códigos para consultar el histórico de lotería (pago con Stripe Checkout).
+Route::post("/loteria/comprar", "LoteriaController@comprar")->middleware("throttle:6,1")->name("loteria.comprar");
+Route::get("/loteria/pedido/{token}", "LoteriaController@pedido")->whereUuid("token")->name("loteria.pedido");
+Route::get("/loteria/consultar", "LoteriaController@formulario")->name("loteria.consultar");
+Route::post("/loteria/consultar", "LoteriaController@consultar")->middleware("throttle:10,1")->name("loteria.consultar.enviar");
+
 Route::post("/contacto", "MailController@contacto")->name("mail.contacto");
 
 // Enlace público de las etiquetas NFC en el dominio principal (/nfc/CODIGO).
