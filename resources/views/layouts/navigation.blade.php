@@ -25,7 +25,7 @@
                     <a class="nav-link" href="{{ url('/facturas') }}">Facturas</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url('/bot') }}">Bot</a>
+                    <a class="nav-link" href="{{ route('loteria.codigos') }}">Lotería</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url('/posts') }}">Posts</a>

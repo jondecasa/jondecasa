@@ -41,7 +41,7 @@
 </div>
 <script>
 $(document).ready(function() {
-    $('#tablaRegistros').DataTable({ "language": @php echo file_get_contents(asset('lang/spanish.json')) @endphp });
+    $('#tablaRegistros').DataTable({ "language": @php echo file_get_contents(public_path('lang/spanish.json')) @endphp });
 
     $('.copiar-url-nfc').on('click', function() {
         var boton = $(this);

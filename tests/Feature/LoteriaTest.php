@@ -353,4 +353,24 @@ class LoteriaTest extends TestCase
         $this->post('/loteria/consultar', ['codigo' => LoteriaCodigo::first()->codigo, 'numero' => '12345'])
             ->assertSessionHasErrors('codigo');
     }
+
+    public function test_el_panel_lista_los_codigos_con_comprador_y_numero(): void
+    {
+        $codigos = $this->pedido(['estado' => 'pagado', 'stripe_session_id' => 'prueba_x'])->codigos();
+        LoteriaPedido::query()->update(['email' => 'comprador@example.test']);
+        $codigos->create(['codigo' => 'ABCD-EFGH-JKLM'])
+            ->forceFill(['numero_consultado' => '05490', 'consultado_at' => now()])->save();
+        $codigos->create(['codigo' => 'NPQR-STUV-WXYZ']);
+
+        $this->get('/loteria/codigos')->assertRedirect('/login');
+
+        $this->actingAs(\App\Models\User::factory()->create())
+            ->get('/loteria/codigos')
+            ->assertOk()
+            ->assertSee('comprador@example.test')
+            ->assertSee('ABCD-EFGH-JKLM')
+            ->assertSee('05490')
+            ->assertSee('NPQR-STUV-WXYZ')
+            ->assertSee('Sin usar');
+    }
 }

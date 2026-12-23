@@ -67,7 +67,7 @@
     $(document).ready(function() {
        
         $('#tablaRegistros').DataTable( {
-            "language": @php echo file_get_contents(asset('lang/spanish.json')) @endphp,
+            "language": @php echo file_get_contents(public_path('lang/spanish.json')) @endphp,
         });
     });
 </script>

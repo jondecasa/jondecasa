@@ -62,6 +62,9 @@ Route::middleware("auth")->group(function(){
     Route::post("/perfil/actualizarPass", "PerfilController@actualizarPass");
     Route::post("/perfil/actualizarInfo", "PerfilController@actualizarInfo");
 
+    // Códigos de lotería vendidos y sus consultas.
+    Route::get("/loteria/codigos", "LoteriaCodigosController@index")->name("loteria.codigos");
+
     //Posts blog
     Route::resource("/posts", "PostsController");
     Route::post("/subirImagen", "PostsController@subirImagen");
