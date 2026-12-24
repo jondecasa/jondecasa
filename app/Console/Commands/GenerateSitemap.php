@@ -3,7 +3,7 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
-use Spatie\Sitemap\SitemapGenerator;
+use Spatie\Sitemap\Sitemap;
 use Spatie\Sitemap\Tags\Url;
 use App\Models\Posts;
 
@@ -30,17 +30,24 @@ class GenerateSitemap extends Command
      */
     public function handle()
     {
-        $sitemap = SitemapGenerator::create('https://jondecasa.com')
-            ->shouldCrawl(function ($url) {
-                return strpos($url->getPath(), '/descargas') === false
-                    && strpos($url->getPath(), '/politica-privacidad') === false
-                    && strpos($url->getPath(), '/politica-cookies') === false;
-            })
-            ->getSitemap();
+        // Lista explícita: rastrear la web metía direcciones repetidas.
+        $raiz = rtrim(config('app.url'), '/');
+        $posts = Posts::where('visible', 'S')->orderByDesc('fechaPublicacion')->get();
 
-        Posts::where('visible', 'S')->get()->each(function ($post) use ($sitemap) {
-            $sitemap->add(Url::create($post->slug)->setPriority(0.5));
-        });
+        $sitemap = Sitemap::create()
+            ->add(Url::create($raiz.'/')->setPriority(1.0))
+            ->add(Url::create($raiz.'/blog')->setPriority(0.8));
+
+        foreach ($posts as $post) {
+            $url = Url::create($raiz.'/blog/'.rawurlencode($post->slug))
+                ->setPriority($post->componente === 'loteria-navidad' ? 0.9 : 0.6);
+
+            if ($post->updated_at) {
+                $url->setLastModificationDate($post->updated_at);
+            }
+
+            $sitemap->add($url);
+        }
 
         $sitemap->writeToFile(public_path('sitemap.xml'));
 

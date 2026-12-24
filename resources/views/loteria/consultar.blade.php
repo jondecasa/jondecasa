@@ -1,6 +1,7 @@
 @extends('layouts.index')
 
 @section('titulo', 'Consulta tu número')
+@section('sin_indexar', 'true')
 
 @section('cuerpo')
 @include('layouts.navFixed')

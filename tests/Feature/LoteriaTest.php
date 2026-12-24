@@ -373,4 +373,40 @@ class LoteriaTest extends TestCase
             ->assertSee('NPQR-STUV-WXYZ')
             ->assertSee('Sin usar');
     }
+
+    public function test_la_calculadora_lleva_etiquetas_y_contenido_para_buscadores(): void
+    {
+        config(['app.url' => 'https://ejemplo.test']);
+        $this->historico();
+        $this->seed(PostLoteriaNavidadSeeder::class);
+
+        $this->get('/blog/numeros-loteria-navidad')
+            ->assertOk()
+            ->assertSee('Histórico 1990-2015</title>', false)
+            ->assertSee('<link rel="canonical" href="https://ejemplo.test/blog/numeros-loteria-navidad">', false)
+            ->assertSee('"@type":"BlogPosting"', false)
+            ->assertSee('"@type":"FAQPage"', false)
+            ->assertSee('Números del Gordo de Navidad de 2001 a 2010')
+            ->assertSee('00045');
+
+        $this->get('/loteria/consultar')->assertSee('noindex,follow', false);
+    }
+
+    public function test_el_sitemap_apunta_a_las_entradas_bajo_blog(): void
+    {
+        config(['app.url' => 'https://ejemplo.test']);
+        $publico = sys_get_temp_dir().'/jondecasa-'.Str::random(8);
+        \Illuminate\Support\Facades\File::ensureDirectoryExists($publico);
+        $this->app->usePublicPath($publico);
+        $this->seed(PostLoteriaNavidadSeeder::class);
+        \App\Models\Posts::query()->update(['visible' => 'S']);
+
+        $this->artisan('sitemap:generate')->assertSuccessful();
+
+        $mapa = file_get_contents($publico.'/sitemap.xml');
+        $this->assertStringContainsString('<loc>https://ejemplo.test/blog/numeros-loteria-navidad</loc>', $mapa);
+        $this->assertStringNotContainsString('<loc>https://ejemplo.test/numeros-loteria-navidad</loc>', $mapa);
+
+        \Illuminate\Support\Facades\File::deleteDirectory($publico);
+    }
 }

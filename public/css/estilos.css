@@ -231,3 +231,9 @@ label { font-weight: 600; margin-bottom: 4px; }
 .consulta .card { border-color: var(--linea); border-radius: 18px; }
 .consulta .card-body { padding: clamp(18px, 4vw, 32px); }
 .consulta h2 { margin-top: 0; }
+
+/* Contenido abierto bajo la calculadora */
+.guia h2 { font-size: 1.5rem; margin: 2em 0 .7em; }
+.guia h3 { font-size: 1.1rem; margin: 1.4em 0 .3em; }
+.guia table { font-variant-numeric: tabular-nums; }
+.guia .table-sm th, .guia .table-sm td { padding: .4rem .3rem; }
