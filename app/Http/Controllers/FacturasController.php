@@ -11,7 +11,7 @@ use App\Models\Proyectos;
 use App\Models\FormaPagos;
 use App\Models\Monedas;
 use DB;
-use PDF;
+use App\Services\FacturaPdf;
 use Carbon\Carbon;
 
 class FacturasController extends Controller
@@ -219,9 +219,11 @@ class FacturasController extends Controller
         
     }
     
-    public function exportar(Request $request, $id){   
-        $factura = Facturas::with("cliente", "detalle")->where("id", $id)->first();
-        $pdf = PDF::loadView("facturas.exportar", compact("factura"));        
-        return $pdf->download($factura->numFactura."_".$factura->cliente->nombre.".pdf");
+    public function exportar(Request $request, $id){
+        $factura = Facturas::with("cliente", "detalle", "formaPago", "moneda")->findOrFail($id);
+        // Una barra en el nombre del cliente rompería la descarga.
+        $nombre = str_replace(["/", "\\"], "-", $factura->numFactura."_".$factura->cliente->nombre);
+
+        return FacturaPdf::generar($factura)->download($nombre.".pdf");
     }
 }

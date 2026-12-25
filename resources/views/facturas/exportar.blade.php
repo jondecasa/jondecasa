@@ -1,178 +1,148 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
     <head>
         <meta charset="utf-8">
-        
- 
-        <link rel="stylesheet" href="{{ public_path(). ('/css/bootstrap4.css') }}" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
-        
-        
-        <link rel="stylesheet" href="{{ public_path(). ('/css/estilos_back.css') }}">
+        <title>Factura {{ $factura->numFactura }}</title>
+        @php
+            // Dompdf solo entiende CSS 2.1: la maquetación va con tablas, sin Bootstrap.
+            $ticker = $factura->moneda?->ticker ?: 'EUR';
+            $simbolo = $ticker === 'EUR' ? '€' : $ticker;
+            $dinero = fn ($valor) => number_format((float) $valor, 2, ',', '.')."\u{00A0}".$simbolo;
+            // Cantidades y porcentajes sin ceros de relleno: 1, 12,5, 21.
+            $numero = fn ($valor) => rtrim(rtrim(number_format((float) $valor, 2, ',', '.'), '0'), ',');
+            $fecha = fn ($valor) => date('d/m/Y', strtotime($valor));
+            $cuotaIva = round($factura->base * $factura->iva / 100, 2);
+            $cuotaRetencion = round($factura->base * $factura->retencion / 100, 2);
+        @endphp
         <style>
-            table thead{
-                background-color: #ffa07c;
-            }       
-            th{
-                background:#ffa07c;
-                color:black;
-            }
-            .table-borderless > tbody > tr > td,
-            .table-borderless > tbody > tr > th,
-            .table-borderless > tfoot > tr > td,
-            .table-borderless > tfoot > tr > th,
-            .table-borderless > thead > tr > td,
-            .table-borderless > thead > tr > th {
-                border: none;
-            }
-            #datos tr{
-                line-height: 0.7;
-            }
-            .borde{
-                border: 1px solid #ffa07c;
-                font-size: 0.8em;
-            }
+            @page { margin: 18mm 16mm 26mm; }
+            body { margin: 0; font-family: Helvetica, sans-serif; font-size: 9.5pt; line-height: 1.35; color: #1d1b20; }
+            table { width: 100%; border-collapse: collapse; }
+            td, th { padding: 0; vertical-align: top; text-align: left; }
+            .derecha { text-align: right; }
+            .gris { color: #6b6772; }
+
+            .emisor strong { font-size: 13pt; }
+            .logo { width: 48px; }
+            .titulo { font-size: 24pt; font-weight: bold; color: #800080; line-height: 1; }
+            .numero { font-size: 11pt; margin-top: 6px; }
+
+            .separador { margin-top: 22px; border-top: 2px solid #800080; }
+            .partes > tbody > tr > td { padding-top: 14px; }
+            .partes h2 { margin: 0 0 4px; font-size: 9pt; font-weight: normal; color: #6b6772; }
+            .cliente { font-size: 11pt; font-weight: bold; }
+            .fechas td { padding: 0 0 3px; }
+
+            .lineas { margin-top: 26px; }
+            .lineas th { padding: 0 8px 6px; border-bottom: 1px solid #1d1b20; font-size: 9pt; }
+            .lineas td { padding: 8px; border-bottom: 1px solid #e4e1e8; }
+            .lineas tr { page-break-inside: avoid; }
+            .lineas th.derecha { text-align: right; }
+
+            /* Totales y observaciones no se parten entre dos páginas. */
+            .cierre { page-break-inside: avoid; }
+            .totales { width: 46%; margin: 14px 0 0 54%; }
+            .totales td { padding: 4px 8px; }
+            .totales .total td { padding: 9px 8px; background: #800080; color: #fff; font-size: 13pt; font-weight: bold; }
+
+            .observaciones { margin-top: 28px; padding: 12px 14px; background: #f6f3f8; }
+            .observaciones h2 { margin: 0 0 4px; font-size: 9pt; font-weight: normal; color: #6b6772; }
+
+            .pie { position: fixed; left: 0; right: 0; bottom: -15mm; border-top: 1px solid #e4e1e8; padding-top: 7px; font-size: 8pt; color: #6b6772; }
+            .pie span { margin-right: 16px; }
         </style>
     </head>
     <body>
-        <div class="container">
-            
-            <div style="width: 100%;">
-                <div style="width: 40%;left:0;float:left">
-                    <div style="width:100%">
-                        <table class="table table-hover table-borderless" cellpadding="0" id="datos">
-                            <tbody>
-                                <tr>
-                                    <td class="border-top-0">
-                                        <img src="{{ public_path().("/img/logo.png") }}" alt="" width="50"> 
-                                        <h6 style="float:right;">Jon Ander <br>de Casa Lombilla</h6>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>Calle Severo Ochoa 8, D 2-2</td>
-                                </tr>
-                                <tr>
-                                    <td>28232, Las Rozas Madrid</td>
-                                </tr>
-                                <tr>
-                                    <td>NIF: 0258968T</td>
-                                </tr>
-                                <tr>
-                                    <td>https://jondecasa.com</td>
-                                </tr>
-                                <tr>
-                                    <td>contacto@jondecasa.com</td>
-                                </tr>
-                                <tr>
-                                    <td>Tel: 676123223</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-                <div style="width: 40%;right:0;float: right">
-                    <div style="width: 100%">
-                        <h6 class="text-right">Factura</h6>
-                        <table class="table table-hover table-borderless">
-                            <tbody>
-                                <tr>
-                                    <td class="border-top-0">{{$factura->cliente->nombre}}</td>
-                                </tr>
-                                <tr>
-                                    <td>{{$factura->cliente->direccion}}</td>
-                                </tr>
-                                <tr>
-                                    <td>NIF: {{$factura->cliente->dni}}</td>
-                                </tr>
+        <div class="pie">
+            <span>https://jondecasa.com</span>
+            <span>contacto@jondecasa.com</span>
+            <span>Tel. 676123223</span>
+        </div>
 
-                            </tbody>
-                        </table>
-                        <table class="table table-hover table-borderless">
-                            <thead>
-                                <tr>
-                                    <th>Fecha</th>
-                                    <th>Nº Factura</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>{{date('d/m/Y', strtotime($factura->fecha))}}</td>
-                                    <td>{{$factura->numFactura}}</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-                
-            </div>
-            <div style="width:100%;clear:both;">
-                <div class="">
-                    <table class="table table-hover">
-                        <thead>
-                            <tr>
-                                <th>Concepto</th>
-                                <th class="text-right">Cantidad</th>
-                                <th class="text-right">Importe</th>
-                                <th class="text-right">Total</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach($factura->detalle as $detalle)
-                            <tr>
-                                <td width="50%">{{$detalle->concepto}}</td>
-                                <td width="10%" class="text-right">{{number_format($detalle->cantidad, 2, ",", ".")}}</td>
-                                <td width="20%" class="text-right">{{number_format($detalle->importe, 2, ",", ".")}}</td>
-                                <td width="20%" class="text-right">{{number_format($detalle->total, 2, ",", ".")}}</td>
-                            </tr>
-                            @endforeach
-                        </tbody>
+        <table>
+            <tr>
+                <td style="width: 62px;">
+                    <img class="logo" src="{{ public_path('img/logo.png') }}" alt="">
+                </td>
+                <td class="emisor">
+                    <strong>Jon Ander de Casa Lombilla</strong><br>
+                    Calle Severo Ochoa 8, D 2-2<br>
+                    28232 Las Rozas, Madrid<br>
+                    NIF: 0258968T
+                </td>
+                <td class="derecha" style="width: 40%;">
+                    <div class="titulo">Factura</div>
+                    <div class="numero">Nº {{ $factura->numFactura }}</div>
+                </td>
+            </tr>
+        </table>
+
+        <div class="separador"></div>
+
+        <table class="partes">
+            <tr>
+                <td style="width: 58%; padding-right: 20px;">
+                    <h2>Facturar a</h2>
+                    <div class="cliente">{{ $factura->cliente->nombre }}</div>
+                    <div>{{ $factura->cliente->direccion }}</div>
+                    @if($factura->cliente->dni)
+                        <div>NIF: {{ $factura->cliente->dni }}</div>
+                    @endif
+                </td>
+                <td>
+                    <table class="fechas">
+                        <tr><td class="gris">Fecha</td><td class="derecha">{{ $fecha($factura->fecha) }}</td></tr>
+                        @if($factura->vencimiento)
+                            <tr><td class="gris">Vencimiento</td><td class="derecha">{{ $fecha($factura->vencimiento) }}</td></tr>
+                        @endif
+                        @if($factura->formaPago)
+                            <tr><td class="gris">Forma de pago</td><td class="derecha">{{ $factura->formaPago->pago }}</td></tr>
+                        @endif
                     </table>
+                </td>
+            </tr>
+        </table>
+
+        <table class="lineas">
+            <thead>
+                <tr>
+                    <th style="width: 52%;">Concepto</th>
+                    <th class="derecha" style="width: 12%;">Cantidad</th>
+                    <th class="derecha" style="width: 18%;">Precio</th>
+                    <th class="derecha" style="width: 18%;">Importe</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($factura->detalle as $detalle)
+                    <tr>
+                        <td>{{ $detalle->concepto }}</td>
+                        <td class="derecha">{{ $numero($detalle->cantidad) }}</td>
+                        <td class="derecha">{{ $dinero($detalle->importe) }}</td>
+                        <td class="derecha">{{ $dinero($detalle->total) }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+
+        <div class="cierre">
+            <table class="totales">
+                <tr><td>Base imponible</td><td class="derecha">{{ $dinero($factura->base) }}</td></tr>
+                <tr><td>IVA ({{ $numero($factura->iva) }} %)</td><td class="derecha">{{ $dinero($cuotaIva) }}</td></tr>
+                @if((float) $factura->retencion)
+                    <tr><td>Retención IRPF ({{ $numero($factura->retencion) }} %)</td><td class="derecha">-{{ $dinero($cuotaRetencion) }}</td></tr>
+                @endif
+                <tr class="total"><td>Total</td><td class="derecha">{{ $dinero($factura->total) }}</td></tr>
+                @if($ticker !== 'EUR' && (float) $factura->totalEur)
+                    <tr><td class="gris">Equivalente en euros</td><td class="derecha gris">{{ number_format((float) $factura->totalEur, 2, ',', '.') }}&nbsp;€</td></tr>
+                @endif
+            </table>
+
+            @if(trim((string) $factura->observaciones) !== '')
+                <div class="observaciones">
+                    <h2>Observaciones</h2>
+                    {!! nl2br(e(trim($factura->observaciones))) !!}
                 </div>
-            </div>
-            <div style="width: 100%">
-                <div class="">
-                    <table class="table table-hover">
-                        <thead>
-                            <tr>
-                                <th>Base Imponible</th>
-                                <th>Retención (%)</th>
-                                <th>Retención (Importe)</th>
-                                <th>IVA (%)</th>
-                                <th>IVA (Importe)</th>
-                                <th>Total</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>{{number_format($factura->base, 2, ",", ".")}}</td>
-                                <td>{{number_format($factura->retencion, 2, ",", ".")}}</td>
-                                <td>{{number_format($factura->base * $factura->retencion / 100, 2, ",", ".")}}</td>
-                                <td>{{number_format($factura->iva, 2, ",", ".")}}</td>
-                                <td>{{number_format($factura->base * $factura->iva / 100, 2, ",", ".")}}</td>
-                                <td>{{number_format($factura->total, 2, ",", ".")}}</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-            @if(isset($factura->observaciones) && $factura->observaciones != "")
-            <div style="width: 100%">
-                <table class="table table-hover borderless borde">
-                    <tbody>
-                        <tr>
-                            <td class="border-top-0">{{$factura->observaciones}}</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
             @endif
         </div>
-        
-        <script type="text/php">
-            if(isset($pdf)){
-                $font = $fontMetrics->get_font("helvetica", "bold");
-                $pdf->page_text(500, 810, "Página {PAGE_NUM} de {PAGE_COUNT}", $font, 8, array(0,0,0));
-            }
-        </script>
     </body>
 </html>
-

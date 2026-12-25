@@ -11,6 +11,14 @@ class Facturas extends Model
         return $this->belongsTo(Clientes::class, 'clientes_id', 'id');
     }
     
+    public function formaPago(){
+        return $this->belongsTo(FormaPagos::class, 'formaPagos_id', 'id');
+    }
+    
+    public function moneda(){
+        return $this->belongsTo(Monedas::class, 'monedas_id', 'id');
+    }
+    
     public function detalle(){
         return $this->hasMany(FacturasDetalle::class);
     }
