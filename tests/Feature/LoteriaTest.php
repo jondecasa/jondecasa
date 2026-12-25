@@ -487,4 +487,34 @@ class LoteriaTest extends TestCase
             ->withArgs(fn ($texto) => str_contains($texto, 'bot***') && !str_contains($texto, 'secreto'))
             ->once();
     }
+
+    public function test_con_webhook_activo_dice_a_donde_apunta_sin_enseñar_claves(): void
+    {
+        config(['services.telegram.token' => '123:secreto', 'services.telegram.chat_id' => null]);
+        \Illuminate\Support\Facades\Http::fake([
+            '*getUpdates' => \Illuminate\Support\Facades\Http::response(['ok' => false, 'description' => 'Conflict: webhook is active'], 409),
+            '*getWebhookInfo' => \Illuminate\Support\Facades\Http::response(['ok' => true, 'result' => ['url' => 'https://otra.example/bot/CLAVE-larguisima-de-otra-app-123']]),
+        ]);
+
+        $this->artisan('telegram:probar')
+            ->expectsOutput('El bot envía sus mensajes a: otra.example/bot/***')
+            ->assertExitCode(1);
+
+        // Sin pedirlo, el webhook no se toca.
+        \Illuminate\Support\Facades\Http::assertNotSent(fn ($peticion) => str_ends_with($peticion->url(), 'deleteWebhook'));
+    }
+
+    public function test_borra_el_webhook_solo_si_se_pide_y_lista_los_chats(): void
+    {
+        config(['services.telegram.token' => '123:secreto', 'services.telegram.chat_id' => null]);
+        \Illuminate\Support\Facades\Http::fake([
+            '*deleteWebhook' => \Illuminate\Support\Facades\Http::response(['ok' => true, 'result' => true]),
+            '*getUpdates' => \Illuminate\Support\Facades\Http::response(['ok' => true, 'result' => [['message' => ['chat' => ['id' => 42, 'username' => 'jon']]]]]),
+        ]);
+
+        $this->artisan('telegram:probar', ['--borrar-webhook' => true])
+            ->expectsOutput('Webhook borrado.')
+            ->expectsTable(['chat_id', 'Nombre'], [[42, 'jon']])
+            ->assertExitCode(0);
+    }
 }
