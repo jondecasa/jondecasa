@@ -435,9 +435,16 @@ class LoteriaTest extends TestCase
             }
         });
         $this->seed(PostLoteriaNavidadSeeder::class);
+        $header = new \App\Models\Headers();
+        $header->ruta = 'bombo.jpg';
+        $header->save();
+        \App\Models\Posts::query()->update(['header_id' => $header->id]);
 
         $this->get('/blog/numeros-loteria-navidad')
             ->assertOk()
+            // La imagen solo sirve para compartir: en la página taparía el resto.
+            ->assertSee('/img/posts/bombo.jpg">', false)
+            ->assertDontSee('class="cabecera-post"', false)
             ->assertSeeInOrder([
                 'Lotería de Navidad 2026: premios principales',
                 'El Gordo', '400.000 € al décimo', '11076',

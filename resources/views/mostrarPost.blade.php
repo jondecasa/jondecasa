@@ -73,7 +73,8 @@
                     @include('loteria._principales')
                 @endif
 
-                @if($post->header)
+                {{-- En la calculadora la imagen no se ve, solo se usa al compartir: empujaba el contenido abajo. --}}
+                @if($post->header && $post->componente !== 'loteria-navidad')
                     <img class="cabecera-post" src="{{ $imagen }}" alt="{{ $textoImagen }}" @if($medidas) width="{{ $medidas[0] }}" height="{{ $medidas[1] }}" @endif fetchpriority="high" onerror="this.remove()">
                 @endif
 

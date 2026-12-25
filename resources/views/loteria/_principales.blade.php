@@ -8,7 +8,7 @@
 
     <dl>
         @foreach($sorteo['premios'] as $nombre => $premio)
-            <div @class(['gordo' => $nombre === \App\Services\Loteria\EstadisticasNumero::GORDO, 'varios' => count($premio['numeros']) > 1])>
+            <div @class(['gordo' => $nombre === \App\Services\Loteria\EstadisticasNumero::GORDO, 'pareja' => count($premio['numeros']) === 2, 'varios' => count($premio['numeros']) > 2])>
                 <dt>
                     {{ $nombre === \App\Services\Loteria\EstadisticasNumero::GORDO ? 'El Gordo' : (count($premio['numeros']) > 1 ? str_replace('premio', 'premios', $nombre) : $nombre) }}
                     @if($premio['decimo'])
