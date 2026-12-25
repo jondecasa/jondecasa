@@ -235,9 +235,6 @@ label { font-weight: 600; margin-bottom: 4px; }
 /* Contenido abierto bajo la calculadora */
 .guia h2 { font-size: 1.5rem; margin: 2em 0 .7em; }
 .guia h3 { font-size: 1.1rem; margin: 1.4em 0 .3em; }
-.guia table { font-variant-numeric: tabular-nums; }
-.guia .table-sm th, .guia .table-sm td { padding: .4rem .3rem; }
-
 /* Premios principales del último sorteo. Compacto para que debajo asome el texto. */
 .sorteo { background: var(--acento-suave); border-radius: 16px; padding: 14px 17px; margin-bottom: 20px; font-size: .85em; }
 .sorteo h2 { font-size: 1.0625rem; margin: 0 0 8px; }

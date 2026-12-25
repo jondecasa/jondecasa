@@ -7,20 +7,6 @@ use Illuminate\Support\Facades\Cache;
 /** Premios principales de cada año: datos públicos que se muestran sin código. */
 class Gordos
 {
-    /** @return array<int, string> año => número del Gordo, del más reciente al más antiguo */
-    public static function porAnio(HistoricoLoteria $historico): array
-    {
-        $gordos = [];
-
-        foreach (self::principales($historico) as $anio => $premios) {
-            if (isset($premios[EstadisticasNumero::GORDO])) {
-                $gordos[$anio] = $premios[EstadisticasNumero::GORDO]['numeros'][0];
-            }
-        }
-
-        return $gordos;
-    }
-
     /** @return array{anio: int, premios: array<string, array{numeros: string[], decimo: ?int}>}|null */
     public static function ultimoSorteo(HistoricoLoteria $historico): ?array
     {

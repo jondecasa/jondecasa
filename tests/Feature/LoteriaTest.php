@@ -386,8 +386,10 @@ class LoteriaTest extends TestCase
             ->assertSee('<link rel="canonical" href="https://ejemplo.test/blog/numeros-loteria-navidad">', false)
             ->assertSee('"@type":"BlogPosting"', false)
             ->assertSee('"@type":"FAQPage"', false)
-            ->assertSee('Números del Gordo de Navidad de 2001 a 2010')
-            ->assertSee('00045');
+            ->assertSee('Preguntas frecuentes')
+            ->assertDontSee('Números del Gordo de Navidad')
+            ->assertDontSee('acaba más veces el Gordo')
+            ->assertDontSee('probabilidad de repetir');
 
         $this->get('/loteria/consultar')->assertSee('noindex,follow', false);
     }
@@ -450,7 +452,7 @@ class LoteriaTest extends TestCase
                 'El Gordo', '400.000 € al décimo', '11076',
                 '2.º premio', '125.000 € al décimo', '41078',
                 '5.º premios', '6.000 € al décimo', '09445', '94529',
-                'Números del Gordo de Navidad de 2025 a 2026',
+                'Preguntas frecuentes',
             ]);
     }
 

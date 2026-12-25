@@ -5,7 +5,7 @@
     // La calculadora lleva título y descripción pensados para las búsquedas.
     $tituloSeo = $periodo ? $post->titulo.' Histórico '.$periodo[0].'-'.$periodo[1] : $post->titulo.' | Jon de Casa';
     $descripcion = $periodo
-        ? '¿Cuántas veces ha salido tu número en la Lotería de Navidad? Premios de '.$periodo[0].' a '.$periodo[1].', pedrea y terminaciones, y todos los Gordos año a año.'
+        ? '¿Cuántas veces ha salido tu número en la Lotería de Navidad? Premios de '.$periodo[0].' a '.$periodo[1].', con pedrea y terminaciones.'
         : $post->resumen;
 
     $imagen = $post->header && $post->header->ruta ? asset('img/posts/'.$post->header->ruta) : null;
