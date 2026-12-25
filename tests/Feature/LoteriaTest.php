@@ -453,4 +453,38 @@ class LoteriaTest extends TestCase
                 'Números del Gordo de Navidad de 2025 a 2026',
             ]);
     }
+
+    public function test_cada_compra_avisa_una_vez_por_telegram(): void
+    {
+        config(['services.telegram.token' => '123:secreto', 'services.telegram.chat_id' => '42']);
+        \Illuminate\Support\Facades\Http::fake(['api.telegram.org/*' => \Illuminate\Support\Facades\Http::response(['ok' => true, 'result' => []])]);
+        $this->pedido();
+
+        // Stripe puede repetir el aviso: el mensaje no.
+        $this->webhook('checkout.session.completed', $this->sesionPagada())->assertOk();
+        $this->webhook('checkout.session.completed', $this->sesionPagada())->assertOk();
+
+        \Illuminate\Support\Facades\Http::assertSentCount(1);
+        \Illuminate\Support\Facades\Http::assertSent(fn ($peticion) => $peticion->url() === 'https://api.telegram.org/bot123:secreto/sendMessage'
+            && $peticion['chat_id'] === '42'
+            && str_contains($peticion['text'], 'Nueva compra de lotería: 5 códigos por 5,00 €')
+            && !str_contains($peticion['text'], 'comprador@example.com')
+            && !str_contains($peticion['text'], LoteriaCodigo::first()->codigo));
+    }
+
+    public function test_si_telegram_falla_la_compra_se_entrega_y_el_token_no_se_registra(): void
+    {
+        config(['services.telegram.token' => '123:secreto', 'services.telegram.chat_id' => '42']);
+        \Illuminate\Support\Facades\Http::fake(fn () => throw new \Illuminate\Http\Client\ConnectionException('Sin respuesta de https://api.telegram.org/bot123:secreto/sendMessage'));
+        \Illuminate\Support\Facades\Log::spy();
+        $this->pedido();
+
+        $this->webhook('checkout.session.completed', $this->sesionPagada())->assertOk();
+
+        $this->assertSame(5, LoteriaCodigo::count());
+        Mail::assertSent(LoteriaCodigosMail::class, 1);
+        \Illuminate\Support\Facades\Log::shouldHaveReceived('warning')
+            ->withArgs(fn ($texto) => str_contains($texto, 'bot***') && !str_contains($texto, 'secreto'))
+            ->once();
+    }
 }

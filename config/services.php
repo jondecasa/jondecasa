@@ -28,6 +28,12 @@ return [
         'key' => env('TINIFY_API_KEY'),
     ],
 
+    // Avisos de compra al dueño de la web.
+    'telegram' => [
+        'token' => env('TELEGRAM_BOT_TOKEN'),
+        'chat_id' => env('TELEGRAM_CHAT_ID'),
+    ],
+
     'stripe' => [
         'secret' => env('STRIPE_SECRET'),
         'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
