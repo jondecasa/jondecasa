@@ -21,6 +21,13 @@ class XssSanitization
         array_walk_recursive($input, function(&$input) {
             $input = strip_tags($input);
         });
+
+        // El cuerpo de las entradas viene del editor y es HTML. Solo lo guarda el
+        // panel (rutas con sesión iniciada); en el resto de formularios se limpia.
+        if ($request->is('posts', 'posts/*') && $request->has('contenido')) {
+            $input['contenido'] = $request->input('contenido');
+        }
+
         $request->merge($input);
         return $next($request);
     }
