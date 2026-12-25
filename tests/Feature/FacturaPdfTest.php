@@ -54,6 +54,23 @@ class FacturaPdfTest extends TestCase
         $this->post('/facturas/exportar/999999')->assertNotFound();
     }
 
+    public function test_borrar_una_factura_borra_sus_lineas_y_ningun_cliente(): void
+    {
+        $factura = $this->factura();
+        $otra = $this->factura();
+        $this->actingAs(User::factory()->create());
+
+        $this->delete("/facturas/{$factura->id}")->assertRedirect(route('facturas.index'));
+
+        $this->assertDatabaseMissing('facturas', ['id' => $factura->id]);
+        $this->assertDatabaseMissing('facturas_detalle', ['facturas_id' => $factura->id]);
+        $this->assertDatabaseHas('facturas', ['id' => $otra->id]);
+        $this->assertDatabaseHas('facturas_detalle', ['facturas_id' => $otra->id]);
+        $this->assertSame(2, Clientes::count());
+
+        $this->delete('/facturas/999999')->assertNotFound();
+    }
+
     public function test_la_factura_desglosa_los_importes(): void
     {
         $factura = $this->factura()->load('cliente', 'detalle', 'formaPago', 'moneda');

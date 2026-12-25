@@ -213,10 +213,16 @@ class FacturasController extends Controller
      */
     public function destroy($id)
     {
-        Clientes::where("id", $id)->delete();
+        $factura = Facturas::findOrFail($id);
+        // Las líneas primero: la clave foránea no borra en cascada.
+        DB::transaction(function () use ($factura) {
+            $factura->detalle()->delete();
+            $factura->delete();
+        });
+
         return redirect()->route("facturas.index")
                 ->with("success", "Borrado correctamente");
-        
+
     }
     
     public function exportar(Request $request, $id){
