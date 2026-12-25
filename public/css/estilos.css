@@ -237,3 +237,15 @@ label { font-weight: 600; margin-bottom: 4px; }
 .guia h3 { font-size: 1.1rem; margin: 1.4em 0 .3em; }
 .guia table { font-variant-numeric: tabular-nums; }
 .guia .table-sm th, .guia .table-sm td { padding: .4rem .3rem; }
+
+/* Premios principales del último sorteo */
+.sorteo { background: var(--acento-suave); border-radius: 18px; padding: 24px; margin-bottom: 32px; }
+.sorteo h2 { font-size: 1.35rem; margin: 0 0 18px; }
+.sorteo dl { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 24px; margin: 0; }
+.sorteo dl > div { display: flex; flex-wrap: wrap; align-content: flex-start; column-gap: 18px; }
+.sorteo .gordo, .sorteo .varios { grid-column: 1 / -1; }
+.sorteo dt { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .5em; width: 100%; font-weight: 700; }
+.sorteo dt small { font-weight: 400; white-space: nowrap; }
+.sorteo dd { margin: 0; font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.sorteo .gordo dd { font-size: clamp(3rem, 12vw, 4.5rem); line-height: 1.1; color: var(--acento-fuerte); }
+.sorteo p { font-size: .9rem; margin: 20px 0 0; }

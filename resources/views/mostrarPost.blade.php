@@ -69,6 +69,10 @@
     <div class="columnas">
         <div>
             <article>
+                @if($post->componente === 'loteria-navidad')
+                    @include('loteria._principales')
+                @endif
+
                 @if($post->header)
                     <img class="cabecera-post" src="{{ $imagen }}" alt="{{ $textoImagen }}" @if($medidas) width="{{ $medidas[0] }}" height="{{ $medidas[1] }}" @endif fetchpriority="high" onerror="this.remove()">
                 @endif

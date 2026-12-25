@@ -409,4 +409,41 @@ class LoteriaTest extends TestCase
 
         \Illuminate\Support\Facades\File::deleteDirectory($publico);
     }
+
+    public function test_arriba_salen_los_premios_principales_del_ultimo_sorteo(): void
+    {
+        $this->app->instance(HistoricoLoteria::class, new class implements HistoricoLoteria {
+            public function disponible(): bool
+            {
+                return true;
+            }
+
+            public function periodo(): ?array
+            {
+                return [2025, 2026];
+            }
+
+            public function premios(): iterable
+            {
+                return [
+                    ['anio' => 2025, 'premio' => 'Gordo', 'numero' => '79432', 'dinero' => 4000000],
+                    ['anio' => 2026, 'premio' => '5.º premio', 'numero' => '94529', 'dinero' => 61000],
+                    ['anio' => 2026, 'premio' => '5.º premio', 'numero' => '09445', 'dinero' => 60000],
+                    ['anio' => 2026, 'premio' => 'Gordo', 'numero' => '11076', 'dinero' => 4000000],
+                    ['anio' => 2026, 'premio' => '2.º premio', 'numero' => '41078', 'dinero' => 1250000],
+                ];
+            }
+        });
+        $this->seed(PostLoteriaNavidadSeeder::class);
+
+        $this->get('/blog/numeros-loteria-navidad')
+            ->assertOk()
+            ->assertSeeInOrder([
+                'Lotería de Navidad 2026: premios principales',
+                'El Gordo', '400.000 € al décimo', '11076',
+                '2.º premio', '125.000 € al décimo', '41078',
+                '5.º premios', '6.000 € al décimo', '09445', '94529',
+                'Números del Gordo de Navidad de 2025 a 2026',
+            ]);
+    }
 }
