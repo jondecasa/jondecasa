@@ -25,7 +25,10 @@ html { scroll-behavior: smooth; }
 body {
     margin: 0; background: var(--fondo); color: var(--tinta);
     font-family: var(--titulos); font-size: 1.0625rem; line-height: 1.6;
+    /* En páginas cortas el pie se queda abajo, no a media pantalla. */
+    display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh;
 }
+body > main { width: 100%; }
 h1, h2, h3, h4, h5 { font-family: var(--titulos); font-weight: 700; line-height: 1.15; letter-spacing: -.01em; text-wrap: balance; }
 a { color: var(--acento); transition: color .2s ease; }
 a:hover { color: var(--acento-fuerte); }
@@ -209,7 +212,7 @@ label { font-weight: 600; margin-bottom: 4px; }
 .volver { margin-top: 32px; }
 
 /* ---------- Pie ---------- */
-.pie { background: var(--negro); color: #b9b5bf; border-top: 1px solid #2c2930; padding: 32px 0; font-size: .95rem; }
+.pie { margin-top: auto; background: var(--negro); color: #b9b5bf; border-top: 1px solid #2c2930; padding: 32px 0; font-size: .95rem; }
 .pie .ancho { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; }
 .pie a { color: #e9e7ec; padding: 6px 0; }
 .pie a:hover { color: var(--acento-claro); }

@@ -123,7 +123,7 @@ class FacturasController extends Controller
      */
     public function show($id)
     {
-        //
+        abort(404);
     }
 
     /**
