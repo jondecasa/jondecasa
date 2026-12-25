@@ -53,7 +53,7 @@
                                         </a>
                                     </li>
                                     <li class="list-inline-item">
-                                        <form id="borrar_{{$registro->id}}" class="" action="{{route("facturas.destroy", $registro->id)}}" method="POST">
+                                        <form data-confirmar="la factura {{ $registro->numFactura }}" id="borrar_{{$registro->id}}" class="" action="{{route("facturas.destroy", $registro->id)}}" method="POST">
                                             @csrf
                                             @method("DELETE")
                                             <button type="submit" class="btn text-danger">

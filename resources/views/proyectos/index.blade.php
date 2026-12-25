@@ -40,7 +40,7 @@
                             <td>{{$registro->observaciones}}</td>
                             <td>{{$registro->cierre ?? ""}}</td>
                             <td>
-                                <form id="borrar_{{$registro->id}}" class="" action="{{route("proyectos.destroy", $registro->id)}}" method="POST">
+                                <form data-confirmar="el proyecto {{ $registro->proyecto }}" id="borrar_{{$registro->id}}" class="" action="{{route("proyectos.destroy", $registro->id)}}" method="POST">
                                     
                                     <a href="{{route("proyectos.edit", $registro->id)}}" class="btn text-primary">
                                         <i class="far fa-edit"></i>

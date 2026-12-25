@@ -45,7 +45,7 @@
                             <td>{{strip_tags(mb_substr($registro->contenido, 0, 100))}}...</td>
                             <td>{{$registro->visible == "N" ? "Oculto" : "Visible"}}</td>
                             <td>
-                                <form id="borrar_{{$registro->id}}" class="" action="{{route("posts.destroy", $registro->id)}}" method="POST">
+                                <form data-confirmar="la entrada «{{ $registro->titulo }}»" id="borrar_{{$registro->id}}" class="" action="{{route("posts.destroy", $registro->id)}}" method="POST">
                                     
                                     <a href="{{route("posts.edit", $registro->id)}}" class="btn text-primary">
                                         <i class="far fa-edit"></i>

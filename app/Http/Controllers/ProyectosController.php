@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Clientes;
 use App\Models\Proyectos;
+use App\Models\FacturasDetalle;
 
 use Auth;
 use App\Rules\Dni;
@@ -117,11 +118,17 @@ class ProyectosController extends Controller
      */
     public function destroy($id)
     {
-        
-            Clientes::where("id", $id)->delete();
+        $proyecto = Proyectos::findOrFail($id);
+
+        if (FacturasDetalle::where("proyectos_id", $proyecto->id)->exists()) {
             return redirect()->route("proyectos.index")
-                    ->with("success", "Borrado correctamente");
-        
+                    ->withErrors("No se puede borrar: el proyecto aparece en alguna factura.");
+        }
+
+        $proyecto->delete();
+
+        return redirect()->route("proyectos.index")
+                ->with("success", "Borrado correctamente");
     }
     
 }

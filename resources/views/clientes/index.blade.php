@@ -40,7 +40,7 @@
                             <td>{{$registro->email}}</td>
                             <td>{{$registro->direccion}}</td>
                             <td>
-                                <form id="borrar_{{$registro->id}}" class="" action="{{route("clientes.destroy", $registro->id)}}" method="POST">
+                                <form data-confirmar="el cliente {{ $registro->nombre }}" id="borrar_{{$registro->id}}" class="" action="{{route("clientes.destroy", $registro->id)}}" method="POST">
                                     
                                     <a href="{{route("clientes.edit", $registro->id)}}" class="btn text-primary">
                                         <i class="far fa-edit"></i>

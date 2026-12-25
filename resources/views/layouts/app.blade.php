@@ -58,5 +58,7 @@
                 {{ $slot }}
             </main>
         </div>
+
+        @include('layouts.confirmar-borrado')
     </body>
 </html>

@@ -26,7 +26,7 @@
                         <td>{{ $registro->activo ? 'Sí' : 'No' }}</td>
                         <td>{{ $registro->visitas_count }}</td>
                         <td>
-                            <form action="{{ route('nfcrutas.destroy', $registro->id) }}" method="POST">
+                            <form data-confirmar="la ruta «{{ $registro->titulo }}»" action="{{ route('nfcrutas.destroy', $registro->id) }}" method="POST">
                                 <a href="{{ route('nfcrutas.edit', $registro->id) }}" class="btn text-primary"><i class="far fa-edit"></i></a>
                                 @csrf @method('DELETE')
                                 <button type="submit" class="btn text-danger"><i class="fas fa-trash-alt"></i></button>
