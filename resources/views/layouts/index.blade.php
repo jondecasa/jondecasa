@@ -4,6 +4,10 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#000000">
+        @if (request()->is('loteria/pedido/*'))
+            {{-- La siguiente página no debe recibir la dirección del pedido como origen. --}}
+            <meta name="referrer" content="origin">
+        @endif
 
         <!-- Favicon -->
         <link rel="icon" href="{{ asset('img/logo.svg') }}" type="image/svg" sizes="16x16">
@@ -75,5 +79,10 @@
 
         @include('cookie-consent::index')
         <script src="{{ asset('js/general.js') }}?v={{ filemtime(public_path('js/general.js')) }}"></script>
+
+        {{-- Cloudflare Web Analytics, sin cookies. La página del pedido queda fuera: su dirección da acceso a los códigos comprados. --}}
+        @if (in_array(request()->getHost(), ['jondecasa.com', 'www.jondecasa.com']) && !request()->is('loteria/pedido/*'))
+            <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "160a1acbf27f4f548c53764af7ffeb6b"}'></script>
+        @endif
     </body>
 </html>
